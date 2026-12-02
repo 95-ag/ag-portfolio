@@ -46,7 +46,7 @@ export function buildPersonSchema(
     "@type": "Person",
     name: about.name,
     url: SITE_URL,
-    jobTitle: "ML AI Engineer",
+    jobTitle: "AI & Web Engineer",
     description: about.positioning,
     image: `${SITE_URL}${about.headshot}`,
     sameAs: [about.socials.github, about.socials.linkedin].filter(Boolean),
