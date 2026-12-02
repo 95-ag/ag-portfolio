@@ -59,10 +59,12 @@ export function buildPersonSchema(
   };
 }
 
-// Matches the page's OG image (ogImage, else heroImage), but a video hero is not an image.
-function projectImage(fm: ProjectFrontmatter): string | undefined {
+// A project's own share image, read by its page's OG tags and its JSON-LD. A video hero is not an image,
+// so it shares its poster, the still the schema requires beside every video hero.
+export function projectShareImage(fm: ProjectFrontmatter): string | undefined {
   if (fm.ogImage) return fm.ogImage;
-  return fm.heroImage && !isVideo(fm.heroImage) ? fm.heroImage : undefined;
+  if (!fm.heroImage) return undefined;
+  return isVideo(fm.heroImage) ? fm.heroPoster : fm.heroImage;
 }
 
 export function buildSoftwareSourceCodeSchema(
@@ -87,7 +89,9 @@ export function buildSoftwareSourceCodeSchema(
       url: SITE_URL,
     },
     keywords: fm.tags.join(", "),
-    ...(projectImage(fm) ? { image: `${SITE_URL}${projectImage(fm)}` } : {}),
+    ...(projectShareImage(fm)
+      ? { image: `${SITE_URL}${projectShareImage(fm)}` }
+      : {}),
     ...(fm.links?.github ? { codeRepository: fm.links.github } : {}),
   };
 }

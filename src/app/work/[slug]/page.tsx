@@ -25,6 +25,7 @@ import { getRelatedForProject } from "@/lib/content/related";
 import {
   buildBreadcrumbSchema,
   buildSoftwareSourceCodeSchema,
+  projectShareImage,
   serializeJsonLd,
 } from "@/lib/seo/jsonld";
 import { AUTHOR_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props) {
   const project = getProjectBySlug(slug);
   if (!project) return {};
   const fm = project.frontmatter;
-  const image = fm.ogImage ?? fm.heroImage ?? SITE_OG_IMAGE;
+  const image = projectShareImage(fm) ?? SITE_OG_IMAGE;
   return {
     title: fm.title,
     description: fm.metaDescription ?? fm.summary,
