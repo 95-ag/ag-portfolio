@@ -11,7 +11,8 @@
 // The card is drawn on the site's own /about page, so fonts, colour tokens and glyph tier classes are the site's.
 // The glyph field's constants are read from ascii-field.tsx; its PRNG and loop are copied (a .mjs cannot import the
 // .tsx) and pinned by a parity check against the live /about field before anything is drawn.
-// The two sites are captured live on every run, with no fallback: a blank capture or an overlay fails the run.
+// The two sites are captured live on every run, with no fallback: a blank capture, a not-found page, a dialog,
+// a large fixed layer or a bar along the bottom edge (a consent banner) fails the run.
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -31,7 +32,9 @@ const PHONE_URL = arg("phone-url", "https://red-thread-wedding.vercel.app");
 
 const CARD = { width: 1200, height: 630 };
 const TEXT_BOTTOM = 480; // X's phone app lays its domain pill over the bottom 150px.
-const FIELD = { cell: 48, glyphPx: 21, pad: 1 }; // enlarged for feed size (site: 30 / 13)
+// Enlarged for feed size (site: 30 / 13). The card's grid is one cell past each edge (pad 1), where the site
+// uses two; the parity check reads the site's own pad, so the two are independent.
+const FIELD = { cell: 48, glyphPx: 21, pad: 1 };
 const NAME = "Aishwarya Ganesan";
 const OFFER = [
   "Freelance partner for AI systems,",
@@ -214,6 +217,12 @@ async function captureSite(
       ),
     ].filter(visible);
     if (dialogs.length) return `dialog: ${dialogs[0].outerHTML.slice(0, 120)}`;
+    const heading = [
+      document.title,
+      ...[...document.querySelectorAll("h1, h2")].map((h) => h.textContent),
+    ].join(" | ");
+    if (/\b404\b|not found/i.test(heading))
+      return `not-found page: ${heading.slice(0, 120)}`;
     for (const el of document.querySelectorAll("body *")) {
       const pos = getComputedStyle(el).position;
       if (pos !== "fixed" && pos !== "sticky") continue;
@@ -229,6 +238,13 @@ async function captureSite(
       );
       if (w * h >= 0.2 * area)
         return `${pos} element covers ${Math.round((100 * w * h) / area)}%: ${el.outerHTML.slice(0, 120)}`;
+      // A consent bar is short but spans the width along the bottom; a sticky header sits at the top.
+      if (
+        w >= 0.8 * innerWidth &&
+        r.bottom >= innerHeight - 2 &&
+        r.top > innerHeight / 2
+      )
+        return `${pos} bar along the bottom edge: ${el.outerHTML.slice(0, 120)}`;
     }
     return null;
   });
@@ -331,7 +347,7 @@ async function renderCard(page, { laptop, phone, glyphs, c }) {
         return s;
       });
 
-      // The name is exactly as wide as the offer's longer line.
+      // Sized by measurement, not a fixed 56.5px, so a font rendering difference cannot make the name overflow.
       name.style.fontSize = "100px";
       const longer = Math.max(
         ...lines.map((l) => l.getBoundingClientRect().width),
