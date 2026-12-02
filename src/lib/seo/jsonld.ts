@@ -1,7 +1,12 @@
 import type { AboutFrontmatter } from "@/lib/schemas/about";
 import type { PostFrontmatter } from "@/lib/schemas/post";
 import { isVideo, type ProjectFrontmatter } from "@/lib/schemas/project";
-import { AUTHOR_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import {
+  AUTHOR_NAME,
+  SITE_DESCRIPTION,
+  SITE_OG_IMAGE,
+  SITE_URL,
+} from "@/lib/site";
 
 // Serialize a JSON-LD object for embedding in a <script> tag. JSON.stringify does
 // not escape `<`, so a value containing `</script>` would break out of the tag.
@@ -105,7 +110,7 @@ export function buildBlogPostingSchema(slug: string, fm: PostFrontmatter) {
       url: SITE_URL,
     },
     keywords: fm.tags.join(", "),
-    image: `${SITE_URL}${fm.ogImage ?? "/opengraph-image"}`,
+    image: `${SITE_URL}${fm.ogImage ?? SITE_OG_IMAGE.url}`,
   };
 }
 

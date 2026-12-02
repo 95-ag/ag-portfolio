@@ -5,6 +5,7 @@ import { Stack } from "@/components/layout/stack";
 import { ProjectCard } from "@/components/project/project-card";
 import { Heading } from "@/components/ui/display/heading";
 import { getProjectsForWork } from "@/lib/content/projects";
+import { SITE_OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/work",
-    images: [{ url: "/opengraph-image" }],
+    images: [SITE_OG_IMAGE],
   },
 };
 

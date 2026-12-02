@@ -6,7 +6,7 @@ import { Stack } from "@/components/layout/stack";
 import { Heading } from "@/components/ui/display/heading";
 import { PostTiles } from "@/components/writing/post-tile";
 import { getAllPosts } from "@/lib/content/posts";
-import { AUTHOR_NAME } from "@/lib/site";
+import { AUTHOR_NAME, SITE_OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     url: "/writing",
     siteName: AUTHOR_NAME,
     locale: "en_US",
-    images: [{ url: "/opengraph-image" }],
+    images: [SITE_OG_IMAGE],
   },
 };
 

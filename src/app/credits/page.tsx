@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CreditsPlayer } from "@/components/credits/credits-player";
 import { Container } from "@/components/layout/container";
 import { CREDITS } from "@/lib/content/credits";
+import { SITE_OG_IMAGE } from "@/lib/site";
 import "@/components/credits/credits.css";
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Who and what made this site: the tools, the type, the inspiration.",
   alternates: { canonical: "/credits" },
-  openGraph: { type: "website", url: "/credits" },
+  openGraph: { type: "website", url: "/credits", images: [SITE_OG_IMAGE] },
 };
 
 // The site's end credits (DESIGN.md → Domain Components → Credits): an opening line, sections of role / name rows, a dedication,

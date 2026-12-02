@@ -12,6 +12,7 @@ import { LinkPill } from "@/components/ui/links/link-pill";
 import { getAbout } from "@/lib/content/about";
 import { getFeaturedProjects } from "@/lib/content/projects";
 import { buildPersonSchema, serializeJsonLd } from "@/lib/seo/jsonld";
+import { SITE_OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/about",
-    images: [{ url: "/opengraph-image" }],
+    images: [SITE_OG_IMAGE],
   },
 };
 

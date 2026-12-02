@@ -10,6 +10,7 @@ import { getAbout } from "@/lib/content/about";
 import { getAllPosts } from "@/lib/content/posts";
 import { getFeaturedProjects } from "@/lib/content/projects";
 import { buildPersonSchema, serializeJsonLd } from "@/lib/seo/jsonld";
+import { SITE_OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "Aishwarya Ganesan" },
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    images: [{ url: "/opengraph-image" }],
+    images: [SITE_OG_IMAGE],
   },
 };
 

@@ -20,7 +20,7 @@ import {
   buildBreadcrumbSchema,
   serializeJsonLd,
 } from "@/lib/seo/jsonld";
-import { AUTHOR_NAME, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: Props) {
   const post = getPostBySlug(slug);
   if (!post) return {};
   const fm = post.frontmatter;
-  // A page's openGraph replaces the root's wholesale, file-based default image included, so
-  // the site default has to be named here for a post without its own ogImage.
-  const image = fm.ogImage ?? "/opengraph-image";
+  // A page's openGraph replaces the root's wholesale, so the site card has to be named here
+  // for a post without its own ogImage.
+  const image = fm.ogImage ?? SITE_OG_IMAGE;
   return {
     title: fm.title,
     description: fm.metaDescription ?? fm.summary,

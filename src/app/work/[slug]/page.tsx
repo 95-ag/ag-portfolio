@@ -27,7 +27,7 @@ import {
   buildSoftwareSourceCodeSchema,
   serializeJsonLd,
 } from "@/lib/seo/jsonld";
-import { AUTHOR_NAME, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props) {
   const project = getProjectBySlug(slug);
   if (!project) return {};
   const fm = project.frontmatter;
-  const heroImg = fm.ogImage ?? fm.heroImage;
+  const image = fm.ogImage ?? fm.heroImage ?? SITE_OG_IMAGE;
   return {
     title: fm.title,
     description: fm.metaDescription ?? fm.summary,
@@ -62,11 +62,11 @@ export async function generateMetadata({ params }: Props) {
         ? { modifiedTime: new Date(fm.updatedAt).toISOString() }
         : {}),
       authors: [AUTHOR_NAME],
-      ...(heroImg ? { images: [heroImg] } : {}),
+      images: [image],
     },
     twitter: {
       card: "summary_large_image" as const,
-      ...(heroImg ? { images: [heroImg] } : {}),
+      images: [image],
     },
   };
 }
