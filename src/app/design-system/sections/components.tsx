@@ -734,6 +734,8 @@ export function ComponentsSections() {
               "crop top runs a screen off the box's bottom edge; crop bottom runs it off the top.",
               "A cropped screen opens whole in the Lightbox; focus scrolls a cropped screen to a part mid-screen.",
               "A clip is baked by assets-source/screen-clips/bake.py into one 16:10 video per theme; the page shows the theme's render.",
+              "A clip loops while half in view and pauses when it leaves; its pause button shows on hover, on focus and while paused.",
+              "A click opens the clip in the Lightbox, looping; a pause there holds in the figure. Under reduced motion it waits for play.",
               "A pair can be one screen in an app's dark and light themes, dark on the left, shown in both site themes.",
             ]}
             spec={
