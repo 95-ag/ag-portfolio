@@ -23,7 +23,7 @@ def out_root() -> Path:
     return Path(os.environ.get("ASSET_OUT_ROOT", REPO_ROOT))
 
 
-def _pair(css: str, name: str) -> tuple[str, str]:
+def token_pair(css: str, name: str) -> tuple[str, str]:
     values = re.findall(rf"^\s*{re.escape(name)}:\s*([^;]+);", css, re.M)
     hexes = [v.strip() for v in values if HEX.fullmatch(v.strip())]
     assert len(hexes) == 2, f"{name}: expected a light and a dark hex in theme.css, read {values}"
@@ -33,10 +33,10 @@ def _pair(css: str, name: str) -> tuple[str, str]:
 _css = THEME_CSS.read_text(encoding="utf-8")
 
 NEUTRALS = {
-    key: _pair(_css, f"--{key}")
+    key: token_pair(_css, f"--{key}")
     for key in ("surface", "surface-tag", "ink", "ink-muted", "hairline", "hairline-strong", "accent")
 }
-_INK = {n: _pair(_css, f"--project-{n}-ink") for n in SLOTS}
+_INK = {n: token_pair(_css, f"--project-{n}-ink") for n in SLOTS}
 assert len(_INK) == 12
 
 

@@ -31,7 +31,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from _tokens import REPO_ROOT, THEME_CSS, _pair, out_root  # noqa: E402
+from _tokens import REPO_ROOT, THEME_CSS, token_pair, out_root  # noqa: E402
 
 GENERATOR = "assets-source/screen-clips/bake.py"
 GEOMETRY = json.loads((REPO_ROOT / "src/components/mdx/screen-figure-geometry.json").read_text(encoding="utf-8"))
@@ -44,8 +44,8 @@ CROPS = ("whole", "top", "bottom")
 
 def theme_colours() -> dict[str, dict[str, str]]:
     css = THEME_CSS.read_text(encoding="utf-8")
-    ground = _pair(css, "--surface-elevated")
-    hairline = _pair(css, "--hairline")
+    ground = token_pair(css, "--surface-elevated")
+    hairline = token_pair(css, "--hairline")
     return {
         "light": {"ground": ground[0], "hairline": hairline[0]},
         "dark": {"ground": ground[1], "hairline": hairline[1]},
