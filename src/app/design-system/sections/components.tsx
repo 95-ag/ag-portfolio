@@ -15,6 +15,7 @@ import type { FigureWidth } from "@/components/mdx/figure-width";
 import { Highlight } from "@/components/mdx/highlight";
 import { mdxComponents } from "@/components/mdx/mdx-components";
 import { ScreenCarousel, ScreenSlide } from "@/components/mdx/screen-carousel";
+import { Screen, ScreenFigure } from "@/components/mdx/screen-figure";
 import { Footer } from "@/components/shell/footer";
 import { LogoMark } from "@/components/shell/logo-mark";
 import { NavView } from "@/components/shell/nav";
@@ -721,6 +722,57 @@ export function ComponentsSections() {
                   caption="A clip plays as Clip does; with no prose, the frame centres"
                 />
               </ScreenCarousel>
+            </div>
+          </Specimen>
+          <Specimen
+            id="mdx-screen-figure"
+            name="ScreenFigure"
+            source="@/components/mdx/screen-figure"
+            description="One or two phone screens on a 16:10 box the width of the text column, each whole or cropped."
+            points={[
+              "crop whole shows the full screen, as tall as the box less its inset.",
+              "crop top runs a screen off the box's bottom edge; crop bottom runs it off the top.",
+              "A cropped screen opens whole in the Lightbox; focus scrolls a cropped screen to a part mid-screen.",
+            ]}
+            spec={
+              '<ScreenFigure crop="whole | top | bottom" caption?><Screen image | video poster alt aspect? focus? /></ScreenFigure>'
+            }
+            headingLevel={4}
+          >
+            <div className="prose-content">
+              <ScreenFigure crop="whole" caption="Whole: a still beside a clip">
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  alt="Neutral sample phone screen"
+                />
+                <Screen
+                  video="/design-system/samples/clip.mp4"
+                  poster="/design-system/samples/clip-poster.webp"
+                  alt="Neutral sample clip: a square moving left to right"
+                />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="top"
+                caption="Top: one screen, cropped to its top"
+              >
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  alt="Neutral sample phone screen, top"
+                />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="bottom"
+                caption="Bottom: a pair, cropped to their bottoms"
+              >
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  alt="Neutral sample phone screen, bottom"
+                />
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  alt="Second neutral sample phone screen, bottom"
+                />
+              </ScreenFigure>
             </div>
           </Specimen>
         </SpecimenGroup>
