@@ -1,5 +1,5 @@
 """
-bake.py — bakes a portrait screen recording into a 16:10 video per site theme, for ScreenFigure's clip box.
+bake.py — bakes a screen recording into a 16:10 video per site theme, for ScreenFigure's clip box.
 
     .venv/bin/python assets-source/screen-clips/bake.py <config.json> [--dry-run]
 
@@ -12,12 +12,15 @@ recording alone with no ground or frame, for the Lightbox on an upright window: 
 Config — a JSON object with one key, `clips`, a list of:
     source  a video file (path from the repo root, or absolute), or `lavfi:<filtergraph>` for an ffmpeg test source
     out     the output stem, from the repo root (ASSET_OUT_ROOT redirects it, as for every generator)
-    crop    "whole" | "top" | "bottom" — the same crops as a still in ScreenFigure
+    crop    "whole" | "top" | "bottom" — the same crops as a still in ScreenFigure — or "fill": a recording that is
+            already 16:10 (±1%), such as a laptop window, fills the box edge to edge with no ground or inset, a 1px
+            hairline-strong line drawn at the box's edge — stronger than a screen's hairline frame, since that edge
+            meets the page, not the ground. The ground and inset are for a screen that cannot fill the box.
     focus   optional, 0–100: the share of the screen's height scrolled past (cropped clips only)
     trim    optional, [start, end] in seconds of the source
 
 Geometry is read from src/components/mdx/screen-figure-geometry.json, which the component imports too; the ground,
-hairline and frame radius from src/styles/theme.css. The frame is drawn as it looks in a box `frameReferenceWidth`
+hairline, hairline-strong and frame radius from src/styles/theme.css. The frame is drawn as it looks in a box `frameReferenceWidth`
 wide and scaled with the video. `--dry-run` lists what would be written and writes nothing.
 
 A source is refused rather than guessed at: it must be unrotated with square pixels, and a YUV source must be tagged
@@ -54,16 +57,19 @@ MATRICES = {"bt709": "bt709", "smpte170m": "bt601", "bt470bg": "bt601"}
 # The Figure frame's border is CSS `border` (1px). The box's own corners stay CSS, on the box that clips the video.
 FRAME_LINE_PX = 1
 SUPERSAMPLE = 4
-CROPS = ("whole", "top", "bottom")
+CROPS = ("whole", "top", "bottom", "fill")
+# How far a `fill` source may sit from the box's aspect: it is scaled to the box, so anything wider would stretch it.
+FILL_ASPECT_TOLERANCE = 0.01
 
 
 def theme_colours() -> dict[str, dict[str, str]]:
     css = THEME_CSS.read_text(encoding="utf-8")
     ground = token_pair(css, "--surface-elevated")
     hairline = token_pair(css, "--hairline")
+    strong = token_pair(css, "--hairline-strong")
     return {
-        "light": {"ground": ground[0], "hairline": hairline[0]},
-        "dark": {"ground": ground[1], "hairline": hairline[1]},
+        "light": {"ground": ground[0], "hairline": hairline[0], "hairline-strong": strong[0]},
+        "dark": {"ground": ground[1], "hairline": hairline[1], "hairline-strong": strong[1]},
     }
 
 
@@ -128,6 +134,8 @@ def input_args(source: str, trim: list[float] | None) -> list[str]:
 def placement(crop: str, focus: float | None, src_w: int, src_h: int) -> tuple[int, int, int, int]:
     """The screen's rect (x, y, w, h) in the video, by the same geometry as ScreenFigure's CSS."""
     box_w, box_h = box_size()
+    if crop == "fill":
+        return 0, 0, box_w, box_h
     inset = GEOMETRY["inset"] / 100 * box_h
     if crop == "whole":
         h = box_h - 2 * inset
@@ -143,8 +151,8 @@ def placement(crop: str, focus: float | None, src_w: int, src_h: int) -> tuple[i
     return round((box_w - w) / 2), round(y), round(w), round(h)
 
 
-def overlay(rect: tuple[int, int, int, int], colours: dict[str, str], path: Path) -> None:
-    """Ground-coloured corner wedges and the hairline ring, with a transparent window over the screen."""
+def overlay(rect: tuple[int, int, int, int], ground: str, line_colour: str, path: Path) -> None:
+    """Ground-coloured corner wedges and a ring in `line_colour`, with a transparent window over the screen."""
     box_w, box_h = box_size()
     scale = box_w / GEOMETRY["frameReferenceWidth"] * SUPERSAMPLE
     radius, line = frame_radius_px() * scale, FRAME_LINE_PX * scale
@@ -163,8 +171,8 @@ def overlay(rect: tuple[int, int, int, int], colours: dict[str, str], path: Path
     wedges = Image.composite(square, Image.new("L", size, 0), Image.eval(rounded, lambda v: 255 - v))
     ring = Image.composite(rounded, Image.new("L", size, 0), Image.eval(window, lambda v: 255 - v))
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    layer.paste(Image.new("RGBA", size, colours["ground"]), mask=wedges)
-    layer.paste(Image.new("RGBA", size, colours["hairline"]), mask=ring)
+    layer.paste(Image.new("RGBA", size, ground), mask=wedges)
+    layer.paste(Image.new("RGBA", size, line_colour), mask=ring)
     layer.resize((box_w, box_h), Image.Resampling.LANCZOS).save(path)
 
 
@@ -175,7 +183,8 @@ def bake(clip: dict, theme: str, colours: dict[str, str], stem: Path, work: Path
     rect = placement(crop, focus, src["width"], src["height"])
     box_w, box_h = box_size()
     overlay_png = work / f"{stem.name}-{theme}-overlay.png"
-    overlay(rect, colours, overlay_png)
+    line_colour = colours["hairline-strong"] if crop == "fill" else colours["hairline"]
+    overlay(rect, colours["ground"], line_colour, overlay_png)
 
     x, y, w, h = rect
     matrix = f":in_color_matrix={src['matrix']}" if src["matrix"] else ""
@@ -241,11 +250,23 @@ def validate(clip: dict) -> None:
     assert clip["crop"] in CROPS, f"crop must be one of {CROPS}: {clip}"
     focus = clip.get("focus")
     if focus is not None:
-        assert clip["crop"] != "whole", f"focus applies to a cropped clip only: {clip}"
+        assert clip["crop"] in ("top", "bottom"), f"focus applies to a top or bottom crop only: {clip}"
         assert 0 <= focus <= 100, f"focus must be 0–100: {clip}"
     trim = clip.get("trim")
     if trim is not None:
         assert len(trim) == 2 and 0 <= trim[0] < trim[1], f"trim must be [start, end]: {clip}"
+
+
+def validate_fill(source: str) -> None:
+    """A fill source is scaled to the box, so it must already have the box's shape; an upright one never can."""
+    src = probe(source)
+    assert src["width"] > src["height"], f"{source}: an upright recording cannot fill the box; crop it whole, top or bottom"
+    aspect, box = Fraction(src["width"], src["height"]), Fraction(GEOMETRY["box"])
+    off = abs(float(aspect / box) - 1)
+    assert off <= FILL_ASPECT_TOLERANCE, (
+        f"{source}: {src['width']}×{src['height']} is {off:.1%} off the box's {GEOMETRY['box']}; fill needs a "
+        f"16:10 recording within {FILL_ASPECT_TOLERANCE:.0%} — re-record at that shape or use the whole crop"
+    )
 
 
 def main() -> None:
@@ -258,6 +279,8 @@ def main() -> None:
     assert clips, f"{args.config}: no clips"
     for clip in clips:
         validate(clip)
+        if clip["crop"] == "fill":
+            validate_fill(clip["source"])
     colours = theme_colours()
 
     for clip in clips:
