@@ -1,0 +1,321 @@
+---
+title: "What TV Time got right"
+summary: "Six months after TV Time shut down, the replacements have its features but not its feel. Most of what made it good was restraint: shown on screens recorded before it closed."
+publishedAt: "2026-11-05"
+type: teardown
+tags:
+  - Product Design
+  - UX Design
+  - Mobile Apps
+---
+
+It's been six months since TV Time shut down.
+
+I logged everything I watched in it. By the time it closed that was more than 15,000 episodes, which the app added
+up to over eighteen months of my life spent watching TV. When the shutdown date was
+announced I did two things. I moved my history to Simkl and Trakt, and I went through TV Time screen by screen and
+recorded it, so I could write about it.
+
+<ScreenFigure crop="top" caption="The number it added up to, in dark and light.">
+  <Screen
+    image="/writing/what-tv-time-got-right/41_stats_overview_web.webp"
+    alt="Stats in dark mode: 18 months 28 days 11 hours spent watching episodes, above a weekly bar chart"
+    aspect="1179/1977"
+  />
+  <Screen
+    image="/writing/what-tv-time-got-right/41_stats_overview_web_light.webp"
+    alt="The same Stats screen in light mode"
+    aspect="1179/1977"
+  />
+</ScreenFigure>
+
+I'm glad I did. The replacements have the features. You can track episodes, rate them, see what's airing next and read
+comments in all of them. What they don't have is the feel, and I think I know why. Most
+of what made TV Time good was restraint. It asked for less, used fewer colours and celebrated less often, so every
+choice, colour and celebration it did use meant something.
+
+Here are the four things I miss most.
+
+## Only what you need
+
+<ScreenFigure crop="top" caption="The Watch List, in dark and light.">
+  <Screen
+    image="/writing/what-tv-time-got-right/01_shows_watchlist_web.webp"
+    alt="The Watch List in dark mode: Watch next, then Haven't watched for a while, each poster with a yellow progress bar"
+    aspect="1179/1977"
+  />
+  <Screen
+    image="/writing/what-tv-time-got-right/01_shows_watchlist_web_light.webp"
+    alt="The same Watch List in light mode"
+    aspect="1179/1977"
+  />
+</ScreenFigure>
+
+Open TV Time and you get your Watch List. The posters are big, and each one has a thin bar under it showing how far
+through the show you are. There's no trending row, no "because you watched", no banner. Discovery has its own tab, and
+it stays there.
+
+That sounds like a small thing until you open an app that does the opposite. When everything on the first screen wants
+your attention, you have to work out which part is yours. TV Time's first screen was only yours.
+
+The same goes for the questions it asked. The Upcoming tab could have shown air dates. Instead it shows a big number
+and the word "days": 215 days until episode 6 of The Rookie's new season. You don't parse a date, you read a number.
+
+<ScreenFigure crop="top" caption="A number of days, not a date.">
+  <Screen
+    image="/writing/what-tv-time-got-right/03_shows_upcoming_ios.webp"
+    alt="Upcoming episodes of The Rookie, each with a countdown in days"
+    aspect="1180/2556"
+  />
+</ScreenFigure>
+
+Marking an episode is the thing you do most, so it costs one tap. A show's page opens on the next episode you haven't
+seen, with a check button beside it. Tap it, the check fills green, and a sheet slides up asking how it was.
+
+<ScreenFigure crop="top" caption="The next episode first, with its check.">
+  <Screen
+    image="/writing/what-tv-time-got-right/09_show_episodes_web.webp"
+    alt="A show page in dark mode on its Episodes tab: Continue tracking leads with the next unwatched episode and a check button"
+    aspect="1179/1977"
+  />
+  <Screen
+    image="/writing/what-tv-time-got-right/09_show_episodes_web_light.webp"
+    alt="The same show page in light mode"
+    aspect="1179/1977"
+  />
+</ScreenFigure>
+
+<ScreenFigure caption="Tap the check, it fills green, and the rating sheet opens.">
+  <Screen
+    video="/writing/what-tv-time-got-right/09_episode_mark_watched-light.mp4"
+    poster="/writing/what-tv-time-got-right/09_episode_mark_watched-light.webp"
+    videoDark="/writing/what-tv-time-got-right/09_episode_mark_watched-dark.mp4"
+    posterDark="/writing/what-tv-time-got-right/09_episode_mark_watched-dark.webp"
+    screenVideo="/writing/what-tv-time-got-right/09_episode_mark_watched-screen.mp4"
+    screenPoster="/writing/what-tv-time-got-right/09_episode_mark_watched-screen.webp"
+    alt="Tapping an episode's check button: it fills green and the rating sheet opens"
+  />
+</ScreenFigure>
+
+<ScreenFigure crop="bottom" caption="Every question is one tap, and every question is optional.">
+  <Screen
+    image="/writing/what-tv-time-got-right/16_episode_rate_react_ios.webp"
+    alt="The sheet after marking an episode: where did you watch, five labelled stars, how did you feel"
+    aspect="1180/2211"
+  />
+</ScreenFigure>
+
+That sheet is the best example of asking for only what's needed. Every question is one tap and every question is
+optional. Where did you watch it? Five stars, each with a word under it: Bad, OK, Good, Great, Wow. How did you feel,
+out of twelve feelings. Who was your favourite character. You can answer all of it, some of it or none of it, and
+close the sheet.
+
+Even the empty states are economical. Open a list with nothing in it and it says "This list is empty", with a curved
+arrow pointing at the button that fills it. It doesn't need a paragraph of help text, because the arrow does the work.
+
+The confetti is the part I think about most. Marking an episode gives you a green check and nothing else. Finishing a
+show gives you "Finished. That's all, folks!" and a short burst of confetti, and then it's gone. It doesn't play on
+every episode, every season or every login. It plays once, when you reach the end, and because it's rare it feels like
+an ending. It also means you can never mistake finishing a show for marking one more episode of something still going.
+
+<ScreenFigure caption="Confetti once, at the end.">
+  <Screen
+    video="/writing/what-tv-time-got-right/13_season_complete_confetti-light.mp4"
+    poster="/writing/what-tv-time-got-right/13_season_complete_confetti-light.webp"
+    videoDark="/writing/what-tv-time-got-right/13_season_complete_confetti-dark.mp4"
+    posterDark="/writing/what-tv-time-got-right/13_season_complete_confetti-dark.webp"
+    screenVideo="/writing/what-tv-time-got-right/13_season_complete_confetti-screen.mp4"
+    screenPoster="/writing/what-tv-time-got-right/13_season_complete_confetti-screen.webp"
+    alt="Checking a show's final episode: a Finished screen with confetti"
+  />
+</ScreenFigure>
+
+## Colour that means something
+
+TV Time is built on clean neutrals: black and grey in dark mode, white and light grey in light. Against them it uses four colours, and each one has a job.
+
+**Yellow is progress, and whatever it wants you to do next.** The bar under a show you're partway through is yellow.
+So are the main buttons: Add/remove shows & movies, Create a new list, Apply. So is the floating pencil you tap to write
+a comment, which is why your eye goes straight to it after you've marked an episode. Because yellow is the only bright
+colour on most screens, it works as a pointer.
+
+**Green is caught up.** Filter your library to Up to date and every bar turns green. These are shows you've seen every
+episode of, but which are still airing. Seasons you've completed get a green bar and a green check too.
+
+**Purple is finished.** Once a show has ended and you've seen all of it, its bar turns purple. You see it happen as the
+last check lands, just before the confetti.
+
+**Blue is the rest.** It's the colour of the comments button and of the plain tile the app shows when a poster isn't
+available: the title written on a blue card, with a TV icon for a show and a clapperboard for a film, instead of a
+broken image.
+
+<ScreenFigure crop="top" caption="Up to date: every bar is green. Finished: purple.">
+  <Screen
+    image="/writing/what-tv-time-got-right/06_shows_library_filtered_ios.webp"
+    alt="The library filtered to Up to date: every poster has a green bar, and a yellow filter chip sits at the bottom"
+    aspect="1180/2556"
+  />
+  <Screen
+    image="/writing/what-tv-time-got-right/07_shows_manage_ios.webp"
+    alt="A list of finished shows, each poster with a purple bar"
+    aspect="1180/2556"
+  />
+</ScreenFigure>
+
+So a grid of posters is also a status report. Yellow bars are what you're watching, green are what you're waiting on,
+purple are what you've finished. You don't need a label, and you don't need to open anything.
+
+What I notice now is that none of it is a gradient. Each colour is flat, distinct and means one thing, and you learn
+what it means without being told. A lot of recently built apps, many of them generated with AI tools, reach for a
+gradient wherever they want something to look designed. TV Time's colours look plain on their own, and that's why they
+work: you're meant to read them, not admire them.
+
+## A library that fits how you watch
+
+**It doesn't split movies from shows when the split doesn't matter.** Movies have their own tab, because "what film
+tonight" is a different question from "what's next in my shows". But a list is just a list. My K-drama list says
+"340 shows · 3 movies", because three of the things I filed under K-drama were films. The button at the top says
+"Add/remove shows & movies". You never pick a list type first.
+
+<ScreenFigure crop="top" caption="Lists, as many as you want.">
+  <Screen
+    image="/writing/what-tv-time-got-right/46_lists_ios.webp"
+    alt="Lists: Anime, K-drama, Series and C-drama, each a strip of posters"
+    aspect="1180/2556"
+  />
+</ScreenFigure>
+
+**Lists are unlimited.** This isn't visual design, but it was the best thing about the app. I had lists for anime,
+K-drama, C-drama, Western series and more. Each one can be reordered by hand, sorted, and hidden from your profile. When I
+moved to the replacements, their free tiers couldn't hold my 628 listed titles, so my lists didn't come with me.
+
+**Your shows are sorted by what's actually happening with them.** The Watch List splits into "Watch next" and "Haven't
+watched for a while", so the shows you've drifted away from are kept apart from the ones you're in the middle of,
+without being thrown out. In the library, the filter has six states: Watching, Haven't started, Watch later, Up to date,
+Finished and Stopped.
+
+<ScreenFigure crop="top" caption="Six states, not two.">
+  <Screen
+    image="/writing/what-tv-time-got-right/05_shows_library_filters_ios.webp"
+    alt="The library filter: sort by last watched, and six progress states"
+    aspect="1180/2556"
+    focus="55"
+  />
+</ScreenFigure>
+
+Up to date and Finished are the pair most trackers merge, and it's the most useful split in the app. One means "I'm
+waiting on new episodes", the other means "this is over". Simkl, where most of my history went, folds them both into
+"completed", and I lost that distinction on the way in.
+
+The filter itself is a nice detail. Pick Up to date, tap Apply, and a yellow "Up to date ×" chip sits at the bottom of
+the screen for as long as the filter is on. You can't forget you're looking at a filtered library, and one tap clears it.
+
+{/* NEW CLIP: filtering the library to Up to date (recording A, 3:35–4:10) */}
+
+**The two ways of viewing the Watch List are clearly different.** One shows full posters in sections, the other a
+tighter grid with the section names as labels. Neither is a slightly altered copy of the other, so switching between
+them is a real choice.
+
+{/* CHECK: which two views you mean by "grid vs list", and what made them accessibility-friendly for you. */}
+
+## More than one way to do a thing
+
+TV Time rarely made you go to one particular place to do something. If you were somewhere sensible, you could usually
+do it from there.
+
+You can mark an episode from the show page, from the episode's own page, or a whole season at once from the season's
+check. There's also a check on "All episodes" for when you've binged a show somewhere else and want to log it in one go.
+
+The comments for an episode come to you, or you go to them. Mark the episode and the rating sheet has a button with the
+comment count on it. Open the episode later and the comments are at the bottom of its page. Either way, they're the
+comments for that episode, so a thread can only spoil what it's attached to.
+
+<ScreenFigure crop="whole" caption="The warning that also logs the episode.">
+  <Screen
+    image="/writing/what-tv-time-got-right/18_episode_spoiler_gate_ios.webp"
+    alt="Spoilers ahead dialog: Display anyway, I've watched this episode, Cancel"
+    aspect="1180/2556"
+  />
+</ScreenFigure>
+
+The spoiler warning is my favourite example. Open the comments on an episode you haven't marked and you get "Spoilers
+ahead!" with three choices: Display anyway, I've watched this episode, Cancel. The middle one is the clever one. Often
+you have seen it and just haven't logged it, so the warning becomes another place to mark an episode. It protects you
+and tidies your history in the same tap.
+
+<ScreenFigure crop="top" caption="The dots say the page swipes.">
+  <Screen
+    image="/writing/what-tv-time-got-right/15_episode_detail_web.webp"
+    alt="An episode page in dark mode with a row of dots at the top showing it swipes"
+    aspect="1179/1977"
+  />
+  <Screen
+    image="/writing/what-tv-time-got-right/15_episode_detail_web_light.webp"
+    alt="The same episode page in light mode"
+    aspect="1179/1977"
+  />
+</ScreenFigure>
+
+Episode pages swipe sideways to the next and previous episode, and a row of small dots at the top tells you that they
+do. You don't have to back out to the list to read about the next one.
+
+{/* NEW CLIP: swiping between episodes, with the dots (recording B, 0:55–1:40) */}
+
+Mistakes have their own route too. "Mark as…" gives you Watched once, Rewatched and Not watched. Undoing a mark is one
+menu, not a trip to settings, and a rewatch counts as something you did. On my account, Brooklyn Nine-Nine shows "×2"
+all the way down its episode list.
+
+<ScreenFigure caption="Mark as… Rewatched: the check counts ×2.">
+  <Screen
+    video="/writing/what-tv-time-got-right/15_episode_rewatch-light.mp4"
+    poster="/writing/what-tv-time-got-right/15_episode_rewatch-light.webp"
+    videoDark="/writing/what-tv-time-got-right/15_episode_rewatch-dark.mp4"
+    posterDark="/writing/what-tv-time-got-right/15_episode_rewatch-dark.webp"
+    screenVideo="/writing/what-tv-time-got-right/15_episode_rewatch-screen.mp4"
+    screenPoster="/writing/what-tv-time-got-right/15_episode_rewatch-screen.webp"
+    alt="The Mark as… menu marking an episode Rewatched; its check shows ×2"
+  />
+</ScreenFigure>
+
+<ScreenFigure caption="Mark as… Not watched: one menu to undo.">
+  <Screen
+    video="/writing/what-tv-time-got-right/15_episode_unwatch-light.mp4"
+    poster="/writing/what-tv-time-got-right/15_episode_unwatch-light.webp"
+    videoDark="/writing/what-tv-time-got-right/15_episode_unwatch-dark.mp4"
+    posterDark="/writing/what-tv-time-got-right/15_episode_unwatch-dark.webp"
+    screenVideo="/writing/what-tv-time-got-right/15_episode_unwatch-screen.mp4"
+    screenPoster="/writing/what-tv-time-got-right/15_episode_unwatch-screen.webp"
+    alt="The Mark as… menu marking an episode Not watched; its check turns white"
+  />
+</ScreenFigure>
+
+This is where the replacements felt rough to me. When I imported my history, Simkl marked 11 episodes across four shows
+as watched that I had never seen, because it marked those shows completed on the way in. TV Time
+never decided for you what you had watched.
+
+## The usual version, and TV Time's
+
+None of this is hard to build. It's the decision behind each part that's hard to copy.
+
+| | The usual version | What TV Time did |
+| --- | --- | --- |
+| Home screen | Your shows, plus recommendations | Only your shows: Watch next, then Haven't watched for a while |
+| Marking an episode | A checkbox in a list | The next episode first, one check, then optional one-tap questions |
+| Celebration | Something on every action | Confetti once, when you finish a show |
+| Colour | A brand gradient | Yellow in progress, green caught up, purple finished, on neutrals |
+| Lists | Capped, and split by movies or shows | Unlimited, and mixed |
+| Status | Watching or completed | Watching, haven't started, watch later, up to date, finished, stopped |
+| Getting things done | One place for each action | Mark from the list, the page, the season or the spoiler warning |
+| Fixing mistakes | Edit or delete | Mark as… Watched once, Rewatched, Not watched |
+
+## Designed, then coded
+
+"Users can mark episodes as watched" is a requirement, and a checkbox satisfies it. TV Time satisfied it with a check
+that fills green, a sheet that asks one-tap questions you can ignore, a colour that tells you where you stand, and
+confetti that waits for the end. You only get there by designing the requirement before building it: asking who the
+user is at that moment, what they want, and what's the least you can ask of them.
+
+That's the step fast builds skip, and AI-assisted building skips it more than most, because the prompt turns a
+requirement straight into a component. What comes out has the feature and none of the feel.
+
+If you're building the next TV Time, start from the moments, not the feature list.
