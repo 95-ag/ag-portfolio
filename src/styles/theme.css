@@ -129,13 +129,13 @@
 
   /* Post hues — one per type group (Foundations → Colors → Post Hues) */
   --post-short-ink: #98504a;
-  --post-short-tint: #fef1ef;
+  --post-short-tint: #ffeae7;
   --post-howto-ink: #355e58;
-  --post-howto-tint: #ebf8f5;
+  --post-howto-tint: #dff6f1;
   --post-long-ink: #203760;
-  --post-long-tint: #eff5fe;
-  --post-critique-ink: #5260ab;
-  --post-critique-tint: #f1f4fe;
+  --post-long-tint: #e6f1ff;
+  --post-critique-ink: #6d5f85;
+  --post-critique-tint: #f3edff;
 }
 
 [data-theme="dark"] {
@@ -266,7 +266,7 @@
   --post-short-ink: #d58a88;
   --post-howto-ink: #ffa586;
   --post-long-ink: #7dab95;
-  --post-critique-ink: #6ca5e0;
+  --post-critique-ink: #a797c6;
 }
 
 /* ─────────────────────────────────────────────

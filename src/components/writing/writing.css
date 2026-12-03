@@ -109,7 +109,7 @@
 }
 .ptile:is(:hover, :focus-visible) {
   /* A more vivid hue: toward the group's ink in light, toward ink in dark. */
-  background: color-mix(in oklab, var(--ptile-ground), var(--g-ink) 10%);
+  background: color-mix(in oklab, var(--ptile-ground), var(--g-ink) 5%);
 }
 html[data-theme="dark"] .ptile:is(:hover, :focus-visible) {
   background: color-mix(in oklab, var(--ptile-ground), var(--ink) 5%);
