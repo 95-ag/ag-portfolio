@@ -23,6 +23,11 @@ const LINK_META: Record<
     label: "Demo",
     Icon: () => <DeployedCodeIcon size={16} />,
   },
+  // A client-operated public beta, not the author's own demo (→ SCHEMA.md → links).
+  beta: {
+    label: "Public beta",
+    Icon: () => <DeployedCodeIcon size={16} />,
+  },
   paper: {
     label: "Paper",
     Icon: () => <ArticleIcon size={16} />,
