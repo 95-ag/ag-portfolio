@@ -8,20 +8,24 @@ import {
   type ReactNode,
 } from "react";
 import { LightboxTrigger } from "@/components/ui/display/lightbox";
+import geometry from "./screen-figure-geometry.json";
 
 type Crop = "whole" | "top" | "bottom";
 
-// Geometry from DESIGN.md → ScreenFigure, in container units of the 16:10 box.
-const INSET = 7; // cqh
-const WIDTH = { one: 52, pair: 38 }; // cqw
+// Geometry from DESIGN.md → ScreenFigure, shared with the clip generator (assets-source/screen-clips/bake.py).
+// Inset is in cqh of the box, widths in cqw.
+const { box: BOX, inset: INSET, width: WIDTH } = geometry;
 
 const FRAME =
   "relative block overflow-hidden rounded-[var(--radius-md)] border border-[var(--hairline)]";
 
 interface ScreenProps {
   image?: string;
+  // A clip is baked to the whole box once per theme: video / poster are the light render.
   video?: string;
   poster?: string;
+  videoDark?: string;
+  posterDark?: string;
   alt: string;
   aspect?: string;
   // A string: next-mdx-remote blocks JS expressions, so `focus={55}` would arrive as nothing.
@@ -35,7 +39,7 @@ interface PlacedScreenProps extends ScreenProps {
 }
 
 interface ScreenFigureProps {
-  crop: Crop;
+  crop?: Crop;
   caption?: string;
   children: ReactNode;
 }
@@ -48,27 +52,46 @@ function heightPerWidth(aspect: string, alt: string): number {
   return h / w;
 }
 
-function validate({
-  image,
-  video,
+function validateClip({
   poster,
+  videoDark,
+  posterDark,
   alt,
+  aspect,
+  focus,
+}: ScreenProps) {
+  if (!(poster && videoDark && posterDark)) {
+    throw new Error(
+      `Screen "${alt}": a clip needs video, poster, videoDark and posterDark.`,
+    );
+  }
+  if (aspect !== undefined || focus !== undefined) {
+    throw new Error(
+      `Screen "${alt}": a clip fills the box; aspect and focus are baked in.`,
+    );
+  }
+}
+
+function validateStill({
+  poster,
+  videoDark,
+  posterDark,
+  alt,
+  aspect,
   focus,
   crop,
 }: PlacedScreenProps) {
-  if (Boolean(image) === Boolean(video)) {
-    throw new Error(`Screen "${alt}": set exactly one of image or video.`);
-  }
-  if (video && !poster)
-    throw new Error(`Screen "${alt}": a video needs a poster.`);
-  if (video && crop !== "whole") {
+  if (poster || videoDark || posterDark) {
     throw new Error(
-      `Screen "${alt}": a clip is always whole; use crop="whole".`,
+      `Screen "${alt}": poster, videoDark and posterDark belong to a clip.`,
     );
+  }
+  if (aspect === undefined) {
+    throw new Error(`Screen "${alt}": a still needs its aspect, "w/h".`);
   }
   if (focus !== undefined) {
     const value = Number(focus);
-    if (crop === "whole" || video) {
+    if (crop === "whole") {
       throw new Error(`Screen "${alt}": focus applies to cropped stills only.`);
     }
     if (focus.trim() === "" || !(value >= 0 && value <= 100)) {
@@ -77,21 +100,43 @@ function validate({
   }
 }
 
+function BakedClip({ video, poster, videoDark, posterDark, alt }: ScreenProps) {
+  const renders = [
+    { src: video, poster, theme: "block [[data-theme=dark]_&]:hidden" },
+    {
+      src: videoDark,
+      poster: posterDark,
+      theme: "hidden [[data-theme=dark]_&]:block",
+    },
+  ];
+  return renders.map(({ src, poster: still, theme }) => (
+    <video
+      key={src}
+      src={src}
+      poster={still}
+      aria-label={alt}
+      controls
+      muted
+      playsInline
+      preload="none"
+      className={`${theme} absolute inset-0 h-full w-full object-cover`}
+    />
+  ));
+}
+
 // Placement comes from the parent through props, so Screen stays a server component.
 export function Screen(props: ScreenProps) {
-  const {
-    image,
-    video,
-    poster,
-    alt,
-    aspect = "590/1278",
-    focus,
-    crop,
-    pair,
-    caption,
-  } = props as PlacedScreenProps;
-  validate(props as PlacedScreenProps);
-  const ratio = heightPerWidth(aspect, alt);
+  const { image, video, alt, aspect, focus, crop, pair, caption } =
+    props as PlacedScreenProps;
+  if (Boolean(image) === Boolean(video)) {
+    throw new Error(`Screen "${alt}": set exactly one of image or video.`);
+  }
+  if (video) {
+    validateClip(props);
+    return <BakedClip {...props} />;
+  }
+  validateStill(props as PlacedScreenProps);
+  const ratio = heightPerWidth(aspect as string, alt);
 
   if (crop === "whole") {
     const style: CSSProperties = {
@@ -100,26 +145,13 @@ export function Screen(props: ScreenProps) {
     };
     return (
       <span className={`${FRAME} shrink-0`} style={style}>
-        {video ? (
-          <video
-            src={video}
-            poster={poster}
-            aria-label={alt}
-            controls
-            muted
-            playsInline
-            preload="none"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : (
-          <Image
-            src={image as string}
-            alt={alt}
-            fill
-            className="object-cover"
-            sizes="320px"
-          />
-        )}
+        <Image
+          src={image as string}
+          alt={alt}
+          fill
+          className="object-cover"
+          sizes="320px"
+        />
       </span>
     );
   }
@@ -170,22 +202,34 @@ export function ScreenFigure({ crop, caption, children }: ScreenFigureProps) {
       `ScreenFigure: takes one or two <Screen>, got ${screens.length}.`,
     );
   }
+  const clip = screens.some((screen) => screen.props.video);
+  if (clip && (screens.length > 1 || crop !== undefined)) {
+    throw new Error(
+      "ScreenFigure: a clip is alone in its box and takes no crop; its crop is baked in.",
+    );
+  }
+  if (!clip && crop === undefined) {
+    throw new Error("ScreenFigure: stills need a crop, whole | top | bottom.");
+  }
   const pair = screens.length === 2;
-  const inset = `${(INSET * 10) / 16}%`;
-  const box: CSSProperties = {
-    aspectRatio: "16/10",
-    containerType: "size",
-    // The box is its own size container, so its own padding and gap cannot use cq units: 7% of a 16:10 box
-    // height is 4.375% of its width, and a flex gap's percent is of the width already.
-    gap: "4%",
-    paddingTop: crop === "top" ? inset : undefined,
-    paddingBottom: crop === "bottom" ? inset : undefined,
-  };
+  const [boxW, boxH] = BOX.split("/").map(Number);
+  const inset = `${(INSET * boxH) / boxW}%`;
+  const box: CSSProperties = clip
+    ? { aspectRatio: BOX }
+    : {
+        aspectRatio: BOX,
+        containerType: "size",
+        // The box is its own size container, so its own padding and gap cannot use cq units: 7% of a 16:10 box
+        // height is 4.375% of its width, and a flex gap's percent is of the width already.
+        gap: "4%",
+        paddingTop: crop === "top" ? inset : undefined,
+        paddingBottom: crop === "bottom" ? inset : undefined,
+      };
 
   return (
     <figure className="my-[var(--spacing-2xl)] w-full">
       <div
-        className="flex w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--surface-elevated)]"
+        className="relative flex w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[var(--surface-elevated)]"
         style={box}
       >
         {screens.map((screen) => cloneElement(screen, { crop, pair, caption }))}

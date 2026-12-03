@@ -1,0 +1,6 @@
+{
+  "box": "16/10",
+  "inset": 7,
+  "width": { "one": 52, "pair": 38 },
+  "frameReferenceWidth": 680
+}
