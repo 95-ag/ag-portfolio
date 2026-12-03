@@ -52,26 +52,28 @@ Components101, an Indian electronics-components publisher, commissioned Componen
 
 Before anything can be compared, the system has to decide which listings are the same thing. That is **entity resolution**: grouping records that describe one real-world object, scattered across sources that never agreed how to describe it. Here it is not a side task but the whole product — without it there is no "this part" to show prices for, only seventeen piles of text. It also punishes carelessness. Merge two different parts into one entry and a shopper sees the wrong price for one of them.
 
+Reaching the listings is a problem of its own. The 17 storefronts run on different platforms, several expose no usable data interface, and some actively resist automated collection — one bot-protected store supplied well over half of the first run's listings.
+
 One engineer covered every discipline the product touched: scraping, data modeling, part matching, search, the job runtime that keeps it moving, and the tests. April to August 2026.
 
 **Where it stands.** Collection runs against all 17 retailers, and Components101's public beta is live — a visitor can search for a part and see what the shops are charging. What the beta does not yet do is merge the shops' entries into one row per part, so the same transistor can still appear several times. The matching engine that does that merging was built and delivered, and Components101 is testing it internally before putting it in front of the public. The figures on this page describe the system as handed over; it has continued under a different team since.
 
-### Some stores resist being scraped
+## Approach
 
-Reaching the listings is a problem of its own. The 17 storefronts run on different platforms, and some actively resist automated collection. One bot-protected store supplied well over half of the first run's listings.
-
-## What Was Built
-
-The design is a four-stage pipeline: get the listings in, clean them up, work out which ones are the same part, then make them searchable.
+The system is built as four stages, each with one job: get the listings in, clean them up, work out which ones describe the same part, then make them searchable.
 
 1. **Collect.** Scrape every listing raw and lose nothing early.
 2. **Normalize.** Extract part number, manufacturer, category, and specs, and compute a per-unit price so a pack of five compares fairly with a single piece.
 3. **Resolve.** Create one canonical record per physical component, keyed on manufacturer part number, so every listing of a part lands on the same entry.
 4. **Serve.** Answer searches with hybrid keyword and semantic matching.
 
-### A new store usually slots into an existing scraper
+Splitting it that way is what makes the matching stage safe. Every listing is stored exactly as collected, so how a part number is read can change without re-scraping 17 stores; and because resolution is its own stage rather than something each scraper decides, the identity rules live in one place where they can be made strict.
 
-Seventeen stores did not mean seventeen scrapers. Twelve share three reusable paths, and when ten of the 17 were added in a single batch, a probe of each store's homepage, platform-specific API addresses, and telltale HTML patterns sorted eight of the ten onto existing shared scrapers. Only two needed new code.
+Strict is the right setting, because the two kinds of mistake cost very different amounts. A false merge puts a wrong price on a real part. A duplicate row costs a shopper a second glance. So the design never guesses at identity: where it cannot be certain, it escalates — and where it still cannot be certain, it hands the pair to a person rather than deciding quietly.
+
+## Architecture
+
+**Collection: three shared transports, five bespoke paths.** Seventeen stores did not mean seventeen scrapers. Most storefronts run on a handful of e-commerce platforms, and each platform has one way in that works for every shop using it, so twelve of the 17 are covered by three reusable paths.
 
 | Scraper path | Stores | Platforms |
 |---|---|---|
@@ -80,35 +82,40 @@ Seventeen stores did not mean seventeen scrapers. Twelve share three reusable pa
 | Sitemap plus JSON-LD (structured data in each product page) | 3 | No usable API: two WooCommerce, one CS-Cart |
 | Bespoke, one path each | 5 | BigCommerce; a Cloudflare-protected store driven through a browser; plain HTML; OpenCart; hand-written PHP |
 
-Every store implements the same two methods, `discover()` to find what to crawl and `process()` to handle each item. Throttling, raw-snapshot saving, error logging, and run accounting come with the shared base, so onboarding a retailer comes down to those two methods and a parser.
+Every store implements the same two methods, `discover()` to find what to crawl and `process()` to handle each item. Throttling, raw-snapshot saving, error logging, and run accounting come with the shared base, so onboarding a retailer comes down to those two methods and a parser. The abstraction paid for itself on the second batch: when ten of the 17 were added at once, a probe of each store's homepage, platform-specific API addresses, and telltale HTML patterns sorted eight of the ten onto existing shared paths. Only two needed new code.
 
-### One database instead of three services
+**Storage and queueing: one database.** Scraping 17 stores means thousands of small jobs, and something has to track which ones are done. That tracker normally arrives as a second piece of infrastructure to run, pay for, and keep in step with the database. Here it lives inside the database itself, one queue per store, so a finished job and the rows it produced are saved in the same breath — a crash cannot leave one without the other, and there is one service to operate rather than three. The database is a custom Postgres image carrying the queue extension and a vector-similarity base; its connection ceiling is raised from the stock 100 to 150, and no higher, because a fleet of many small processes needs the headroom while the deployed container is capped at 2GB of memory.
 
-Scraping 17 stores means thousands of small jobs, and something has to track which ones are done. That tracker normally arrives as a second piece of infrastructure to run, pay for, and keep in step with the database. Here it lives inside the database itself, so a finished job and the rows it produced are saved in the same breath — a crash cannot leave one without the other, and there is one service to operate rather than three.
+**Matching: the strictest test first, then widening.** Identity is keyed on the manufacturer's own part number, matched exactly. What that does not settle goes to a similarity check on meaning rather than spelling, compared only against listings in the same category from the same manufacturer — comparing every listing against every other would mean roughly seventeen billion comparisons. Anything still unsettled goes to a review queue built for human operators, and only the genuinely ambiguous pairs reach an AI judgment call. It is an escalation ladder rather than a scoring function: each rung is a decision, not a contribution to a total.
 
-It also makes run reports trustworthy. A report is rebuilt from what the database actually holds, and only genuine failures count against a run: a dead link on a store's own sitemap is the store's broken link, not a fault in the collection.
+The strictness is deliberate. `BC547`, `BC547A`, and `BC547B` are three different gain bins (grades of the same transistor) and stay three records. Parts that merely do the same job are never grouped — `BC547` and `2N2222` stay apart. Only known clone pairs, such as `SS8050` and `8050` or `LM7805` and `L7805`, are matched, through an alias list that names each pair explicitly rather than inferring it.
 
-### A false merge costs more than a duplicate
+**Search: keyword and meaning, fused.** The search layer indexes the classified catalog with a full-text keyword index, matches each query both on wording and on meaning, fuses the two result lists into one ranking, and then adjusts for product category. An AI step reads the query's intent before any of that runs, and which model does that reading turned out to matter: a cheaper, smaller one dropped qualifying words — "lipo battery" read as "battery" — which surfaced finished charger boards instead of the bare chip, so the fuller model stayed.
 
-The matching engine keys identity on the manufacturer's own part number, matched exactly. `BC547`, `BC547A`, and `BC547B` are three different gain bins (grades of the same transistor) and stay three records: a false merge puts a wrong price on a real part, while a duplicate row costs only a second glance. Parts that merely do the same job are never grouped (`BC547` and `2N2222` stay apart). Only known clone pairs, such as `SS8050` and `8050` or `LM7805` and `L7805`, are matched, through an alias list that names each pair explicitly rather than inferring it.
+## Workflow
 
-When it cannot be certain, it escalates rather than guesses. An exact match on the part number settles most pairs. What is left goes to a similarity check on meaning rather than spelling, and only against listings in the same category from the same manufacturer — comparing every listing against every other would mean roughly seventeen billion comparisons. Anything still unsettled goes to a review queue built for human operators, and only the genuinely ambiguous pairs reach an AI judgment call. A wrong merge never happens silently.
+A run has to be safe to start, safe to interrupt, and honest about what it captured. Operating a 17-store fleet solo makes those three properties worth more than throughput, so the run lifecycle is where a disproportionate amount of the engineering went.
 
-### A cheap prototype settled the search design
+**Starting a run** begins with a lock file created atomically by the operating system, which makes it impossible for a second collection of the same store to start — not unlikely, impossible. The store's database row and its queue are then created if absent, both safe to repeat. A pre-flight check refuses to start at all if a previous run is still marked running or the queue still holds messages from one, and it names the exact command that clears the condition instead of leaving the operator to work it out. Fleet-wide, each process waits a random interval of up to two minutes before opening its first connections, so a dozen starting together do not hit the database in the same instant.
 
-Search was the one stage where the right approach was genuinely uncertain, and the wrong answer would have been expensive to unpick later. So rather than build it properly and hope, a deliberately disposable version came first — cheap enough to throw away, real enough to answer the question.
+**Doing the work** splits master from worker. The master discovers what to crawl and feeds it into the store's queue, reporting a heartbeat as it goes. Workers run continuously rather than being started per run, and attach themselves to whichever collection is live within a few seconds. They compete for queue messages through a database-level claim that hands each message to exactly one worker, so adding a worker adds throughput and never duplicates work. A message whose handling fails is re-delivered after a timeout, backing off 90, 150, then 240 seconds, and after four attempts it is set aside in a dead-letter queue rather than crash-looping the worker that cannot handle it. Several worker processes give CPU parallelism, and asynchronous I/O inside each one gives concurrency on the network waits that dominate scraping. Long-lived sessions are pinged and recycled, because an idle master or worker otherwise dies on its next query, when a firewall has silently dropped the connection underneath it.
 
-It indexed 132,884 already-classified products from the catalog as it stood at seven stores, matched each query both on wording and on meaning, and used an AI step to read the query's intent before searching. It found the right parts, which was the answer the real build needed.
+**Finishing honestly** is the part most likely to lie if it is built casually. The master watches the queue and calls it drained only after three consecutive polls return zero, about fifteen seconds. The run's outcome is then recomputed in SQL from the stored snapshots and errors, never read from counters kept in the processing loop, which race. What counts as a failure is defined narrowly: a store's own dead link is recorded as not found, not as a loss, and a transient error that retried and recovered does not make a run partial — only non-recoverable losses do. The final write runs on its own fresh database session under a ten-second statement timeout, recomputing the run's totals from the source tables one last time, and the lock is released at the end with a process-exit handler as a backstop.
 
-It worked well enough that Components101 chose to put it in front of users as the public beta rather than wait. That was their call and a reasonable one — but it does mean the live beta is still the prototype, not the production design it was built to validate.
+## Engineering Decisions
 
-## Course Corrections
+Four decisions shaped the system. Three of them were changed by measurement after the fact — the measurement is under each one below.
 
-Three plans met the actual data and changed. Each correction came from running the system and measuring the result.
+| Decision | Alternative rejected | Payoff |
+|---|---|---|
+| Identity keyed on the exact manufacturer part number | Fuzzy matching, or grouping parts that do the same job | Ambiguity ends as separate records, never as a wrong merge |
+| Where each store runs, decided per store by a real run | Trusting the platform fingerprint and an early reachability probe | Three stores written off as unreachable turned out to run fine |
+| Category as a bounded multiplier in ranking | An additive category bonus | Classification can lift a good match but never bury one |
+| A disposable prototype to settle the search design | Building production search on an unvalidated ranking design | The ranking defect surfaced where it was cheap to fix |
 
-### Over a third of listings carry no part number
+### Strict part numbers, and a queue for the rest
 
-The plan keyed identity on the manufacturer part number. Measured across the 184,801 listings, 67,128 rows (36.3%) carry no part number at all. Where a part number exists it can still hide several products: `BMP585` resolves to four physically different ones, among them the bare chip and two breakout boards priced at roughly twice and four times as much. Variant suffixes pull the other way: `ESP32-WROOM-32D` and `-32E` are different parts, so a suffix is identity, not noise.
+Keying identity on the manufacturer part number is only as good as the data carries it. Measured across the 184,801 listings, 67,128 rows (36.3%) carry no part number at all. Where a part number exists it can still hide several products: `BMP585` resolves to four physically different ones, among them the bare chip and two breakout boards priced at roughly twice and four times as much. Variant suffixes pull the other way: `ESP32-WROOM-32D` and `-32E` are different parts, so a suffix is identity, not noise.
 
 So the rule stayed strict and the merging was deferred rather than forced. Listings with no part number get an identifier assigned by a person, which then behaves exactly like a real one. That converts an unsolvable matching problem into a reviewable one: a queue of known size, worked by people, instead of an algorithm quietly guessing at a third of the catalog.
 
@@ -121,6 +128,12 @@ Three stores had been written off as reachable only from a home internet connect
 Category classification first entered search ranking as an additive bonus. The bonus was large relative to the term reflecting where retrieval had placed a result, so one wrong label buried good matches. Two strong matches for a module query, ranked fifth and fourteenth by combined keyword and vector retrieval, fell to 496th and 1,548th once category was applied.
 
 The bonus was replaced with a bounded multiplicative boost: category can lift an already-good match but never push a poorly retrieved one above a well-retrieved one. The bounded form is what the beta runs.
+
+### A cheap prototype settled the search design
+
+Search was the one stage where the right approach was genuinely uncertain, and the wrong answer would have been expensive to unpick later. So rather than build it properly and hope, a deliberately disposable version came first — cheap enough to throw away, real enough to answer the question. It indexed 132,884 already-classified products from a merged export of the catalog as it stood then, matched each query both on wording and on meaning, and used an AI step to read the query's intent before searching. It found the right parts, which was the answer the real build needed. It also surfaced the ranking defect above, at the stage where fixing it cost an afternoon.
+
+It worked well enough that Components101 chose to put it in front of users as the public beta rather than wait. That was their call and a reasonable one — but it does mean the live beta is still the prototype, not the production design it was built to validate.
 
 ## Outcomes
 
@@ -140,5 +153,5 @@ The review also measured how politely the fleet treats the stores it reads. Four
 ## Limitations
 
 - **The beta still shows one row per shop, not one per part.** The matching engine that fixes this is built and in Components101's internal testing, but until it is switched on a search returns each shop's listing separately. The database already ships with the similarity feature the engine needs, not yet enabled.
-- **Two stores can only be read from a home connection.** All 17 run, but those two need that path, which is an operational dependency rather than a solved problem. The fallback that would remove it is built and wired up but has never been switched on, so it is untested.
+- **One store can only be read from a home connection.** All 17 run, but that one needs that path, which is an operational dependency rather than a solved problem. The fallback that would remove it is built and wired up but has never been switched on, so it is untested.
 - **Onboarding a new retailer is cheap; the first one of a new kind is not.** Eight of the last ten stores needed no new code. A storefront on a platform the fleet has not met before still needs its own path written.
