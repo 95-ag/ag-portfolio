@@ -1,7 +1,7 @@
 {
   "clips": [
     {
-      "source": "lavfi:testsrc2=size=590x1278:duration=4:rate=30",
+      "source": "lavfi:testsrc2=size=590x1278:duration=4:rate=30,format=rgb24",
       "out": "public/design-system/samples/screen-clip",
       "crop": "whole"
     }

@@ -17,6 +17,12 @@ Config — a JSON object with one key, `clips`, a list of:
 Geometry is read from src/components/mdx/screen-figure-geometry.json, which the component imports too; the ground,
 hairline and frame radius from src/styles/theme.css. The frame is drawn as it looks in a box `frameReferenceWidth`
 wide and scaled with the video. `--dry-run` lists what would be written and writes nothing.
+
+A source is refused rather than guessed at: it must be unrotated with square pixels, and a YUV source must be tagged
+bt709 or bt601 (an RGB one needs no matrix). The output keeps the source's frame rate.
+
+x264's output bytes can depend on the machine's thread count, so to check a regeneration against the committed files,
+compare decoded frames (`ffmpeg -i <file> -f framemd5 -`), not bytes.
 """
 
 import argparse
@@ -35,7 +41,12 @@ from _tokens import REPO_ROOT, THEME_CSS, token_pair, out_root  # noqa: E402
 
 GENERATOR = "assets-source/screen-clips/bake.py"
 GEOMETRY = json.loads((REPO_ROOT / "src/components/mdx/screen-figure-geometry.json").read_text(encoding="utf-8"))
-VIDEO_WIDTH = 1920
+# 1728×1080 keeps H.264 at level 4.0 (at most 8,192 macroblocks a frame), the ceiling of some older phone decoders,
+# and is still 2.5× the 680px text column.
+VIDEO_WIDTH = 1728
+H264_LEVEL = "4.0"
+CONFIG_KEYS = {"source", "out", "crop", "focus", "trim"}
+MATRICES = {"bt709": "bt709", "smpte170m": "bt601", "bt470bg": "bt601"}
 # The Figure frame's border is CSS `border` (1px). The box's own corners stay CSS, on the box that clips the video.
 FRAME_LINE_PX = 1
 SUPERSAMPLE = 4
@@ -66,15 +77,33 @@ def box_size() -> tuple[int, int]:
     return VIDEO_WIDTH, int(height)
 
 
-def probe_size(source: str) -> tuple[int, int]:
+def probe(source: str) -> dict:
+    """The source's first video stream, refused if its rotation, pixel shape or colour matrix would be guessed."""
     target = ["-f", "lavfi", source[len("lavfi:"):]] if source.startswith("lavfi:") else [str(source_path(source))]
     out = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+         "stream=width,height,r_frame_rate,sample_aspect_ratio,pix_fmt,color_space:stream_side_data", "-of", "json",
          *target],
         capture_output=True, text=True, check=True,
     )
-    width, height = (int(v) for v in out.stdout.strip().split(",")[:2])
-    return width, height
+    stream = json.loads(out.stdout)["streams"][0]
+    rotation = next((d["rotation"] for d in stream.get("side_data_list", []) if "rotation" in d), 0)
+    assert rotation == 0, f"{source}: rotated {rotation}°; re-encode it upright first"
+    sar = stream.get("sample_aspect_ratio", "1:1")
+    assert sar in ("1:1", "0:1"), f"{source}: pixels are not square (sample aspect {sar}); re-encode at 1:1 first"
+    pix_fmt = stream["pix_fmt"]
+    if pix_fmt.startswith(("rgb", "bgr", "gbr", "argb", "abgr")):
+        matrix = None
+    else:
+        tag = stream.get("color_space")
+        assert tag in MATRICES, f"{source}: YUV source with colour matrix {tag!r}; tag it bt709 or bt601 first"
+        matrix = MATRICES[tag]
+    return {
+        "width": stream["width"],
+        "height": stream["height"],
+        "rate": stream["r_frame_rate"],
+        "matrix": matrix,
+    }
 
 
 def source_path(source: str) -> Path:
@@ -138,16 +167,17 @@ def overlay(rect: tuple[int, int, int, int], colours: dict[str, str], path: Path
 def bake(clip: dict, theme: str, colours: dict[str, str], stem: Path, work: Path) -> None:
     source, crop, trim = clip["source"], clip["crop"], clip.get("trim")
     focus = clip.get("focus")
-    src_w, src_h = probe_size(source)
-    rect = placement(crop, focus, src_w, src_h)
+    src = probe(source)
+    rect = placement(crop, focus, src["width"], src["height"])
     box_w, box_h = box_size()
     overlay_png = work / f"{stem.name}-{theme}-overlay.png"
     overlay(rect, colours, overlay_png)
 
     x, y, w, h = rect
+    matrix = f":in_color_matrix={src['matrix']}" if src["matrix"] else ""
     graph = (
-        f"color=c={colours['ground']}:s={box_w}x{box_h}:r=30,format=gbrp[ground];"
-        f"[0:v]scale={w}:{h}:flags=lanczos:in_color_matrix=bt709,format=gbrap[screen];"
+        f"color=c={colours['ground']}:s={box_w}x{box_h}:r={src['rate']},format=gbrp[ground];"
+        f"[0:v]scale={w}:{h}:flags=lanczos{matrix},format=gbrap[screen];"
         f"[ground][screen]overlay=x={x}:y={y}:shortest=1:format=gbrp[placed];"
         f"[placed][1:v]overlay=0:0:shortest=1:format=gbrp,"
         "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[out]"
@@ -156,7 +186,8 @@ def bake(clip: dict, theme: str, colours: dict[str, str], stem: Path, work: Path
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", *input_args(source, trim), "-loop", "1", "-i", str(overlay_png),
         "-filter_complex", graph, "-map", "[out]", "-an",
-        "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-profile:v", "high", "-level:v", H264_LEVEL, "-crf", "16", "-preset", "slow",
+        "-pix_fmt", "yuv420p",
         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
         "-movflags", "+faststart", "-metadata", f"comment=Generated by {GENERATOR}", str(mp4),
     ], check=True)
@@ -173,6 +204,7 @@ def bake(clip: dict, theme: str, colours: dict[str, str], stem: Path, work: Path
 
 def validate(clip: dict) -> None:
     assert {"source", "out", "crop"} <= clip.keys(), f"clip needs source, out and crop: {clip}"
+    assert clip.keys() <= CONFIG_KEYS, f"unknown keys {sorted(clip.keys() - CONFIG_KEYS)}: {clip}"
     assert clip["crop"] in CROPS, f"crop must be one of {CROPS}: {clip}"
     focus = clip.get("focus")
     if focus is not None:
