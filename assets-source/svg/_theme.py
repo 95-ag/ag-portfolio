@@ -73,30 +73,54 @@ def defs(slot):
     return out
 
 
-def build(*, out_rel, title, aria_label, content_bbox, body, slot, pad=FRAME_PAD):
+# Appended to every animated twin, so a reader who asks for reduced motion gets a still drawing even where the
+# page's own guard (which never swaps the twin in) is bypassed, e.g. the file opened on its own.
+REDUCED_MOTION_GUARD = (
+    "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }"
+)
+
+
+def _svg(*, viewbox, title, aria_label, slot, body, motion_css=None):
+    motion = ""
+    if motion_css is not None:
+        motion = f"  <style>\n{motion_css.strip()}\n{REDUCED_MOTION_GUARD}\n  </style>\n"
+    return (
+        f'<svg viewBox="{viewbox}" xmlns="http://www.w3.org/2000/svg" '
+        f'role="img" aria-label="{aria_label}">\n'
+        f"  <title>{title}</title>\n"
+        f"{defs(slot)}\n"
+        f"{motion}\n"
+        f"{body.rstrip()}\n"
+        f"</svg>\n"
+    )
+
+
+def build(*, out_rel, title, aria_label, content_bbox, body, slot, pad=FRAME_PAD, motion_css=None):
     """Write a production SVG with shared defs and a tight, padded viewBox.
 
     content_bbox: (min_x, min_y, max_x, max_y) of the drawn content (node extents).
     out_rel:      production path relative to the repo root (or ASSET_OUT_ROOT).
     slot:         the colour slot (1–12) of the project the diagram illustrates; its colour is the accent.
+    motion_css:   optional @keyframes and rules for the diagram's animated twin. When given, a second file
+                  <name>.motion.svg is written beside the static one from the same body and defs, so the two
+                  cannot drift; the static file stays the reduced-motion base. Animate transform and opacity only.
     Returns the aspect string (w/h) so the MDX <Diagram aspect=...> can match.
     """
     min_x, min_y, max_x, max_y = content_bbox
     vx, vy = min_x - pad, min_y - pad
     vw, vh = (max_x - min_x) + 2 * pad, (max_y - min_y) + 2 * pad
 
-    svg = (
-        f'<svg viewBox="{vx} {vy} {vw} {vh}" xmlns="http://www.w3.org/2000/svg" '
-        f'role="img" aria-label="{aria_label}">\n'
-        f"  <title>{title}</title>\n"
-        f"{defs(slot)}\n\n"
-        f"{body.rstrip()}\n"
-        f"</svg>\n"
-    )
+    viewbox = f"{vx} {vy} {vw} {vh}"
+    parts = dict(viewbox=viewbox, title=title, aria_label=aria_label, slot=slot, body=body)
 
     out = out_root() / out_rel
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(svg, encoding="utf-8")
+    out.write_text(_svg(**parts), encoding="utf-8")
     aspect = f"{vw}/{vh}"
-    print(f"Saved {out_rel}  viewBox='{vx} {vy} {vw} {vh}'  aspect={aspect}")
+    print(f"Saved {out_rel}  viewBox='{viewbox}'  aspect={aspect}")
+
+    if motion_css is not None:
+        motion_out = out.with_name(f"{out.stem}.motion.svg")
+        motion_out.write_text(_svg(**parts, motion_css=motion_css), encoding="utf-8")
+        print(f"Saved {motion_out.relative_to(out_root())}  (animated twin)")
     return aspect
