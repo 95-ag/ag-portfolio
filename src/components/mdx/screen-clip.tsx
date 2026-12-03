@@ -9,6 +9,8 @@ interface ScreenClipProps {
   poster: string;
   videoDark: string;
   posterDark: string;
+  // The recording alone, for the Lightbox on an upright window (DESIGN.md → ScreenFigure).
+  screen?: { video: string; poster: string };
   alt: string;
   caption?: string;
 }
@@ -29,6 +31,15 @@ const readTheme = (): Theme =>
   document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 const serverTheme = (): Theme => "light";
 
+const UPRIGHT = "(orientation: portrait)";
+function subscribeUpright(onChange: () => void) {
+  const query = window.matchMedia(UPRIGHT);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const readUpright = () => window.matchMedia(UPRIGHT).matches;
+const serverUpright = () => false;
+
 // Half the box in view, as DESIGN.md → Motion Principles → Clip motion has it.
 const IN_VIEW = 0.5;
 
@@ -39,10 +50,16 @@ export function ScreenClip({
   poster,
   videoDark,
   posterDark,
+  screen,
   alt,
   caption,
 }: ScreenClipProps) {
   const theme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
+  const upright = useSyncExternalStore(
+    subscribeUpright,
+    readUpright,
+    serverUpright,
+  );
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Record<Theme, HTMLVideoElement | null>>({
     light: null,
@@ -92,13 +109,15 @@ export function ScreenClip({
     },
   ];
   const current = theme === "dark" ? renders[1] : renders[0];
+  const opened =
+    upright && screen ? screen : { video: current.src, poster: current.still };
 
   return (
     <div ref={rootRef} className="group absolute inset-0">
       <LightboxTrigger
         clip={{
-          video: current.src,
-          poster: current.still,
+          video: opened.video,
+          poster: opened.poster,
           paused: paused ?? false,
           onPausedChange: setPaused,
           onOpenChange: setLightboxOpen,

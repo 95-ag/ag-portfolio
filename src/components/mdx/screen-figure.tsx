@@ -28,6 +28,9 @@ interface ScreenProps {
   poster?: string;
   videoDark?: string;
   posterDark?: string;
+  // An upright recording alone, one render for both themes: the Lightbox opens it on an upright window.
+  screenVideo?: string;
+  screenPoster?: string;
   alt: string;
   aspect?: string;
   // A string: next-mdx-remote blocks JS expressions, so `focus={55}` would arrive as nothing.
@@ -59,6 +62,8 @@ function validateClip({
   poster,
   videoDark,
   posterDark,
+  screenVideo,
+  screenPoster,
   alt,
   aspect,
   focus,
@@ -73,6 +78,11 @@ function validateClip({
       `Screen "${alt}": a clip's light and dark renders must be different files.`,
     );
   }
+  if (Boolean(screenVideo) !== Boolean(screenPoster)) {
+    throw new Error(
+      `Screen "${alt}": screenVideo and screenPoster go together.`,
+    );
+  }
   if (aspect !== undefined || focus !== undefined) {
     throw new Error(
       `Screen "${alt}": a clip fills the box; aspect and focus are baked in.`,
@@ -84,14 +94,16 @@ function validateStill({
   poster,
   videoDark,
   posterDark,
+  screenVideo,
+  screenPoster,
   alt,
   aspect,
   focus,
   crop,
 }: PlacedScreenProps) {
-  if (poster || videoDark || posterDark) {
+  if (poster || videoDark || posterDark || screenVideo || screenPoster) {
     throw new Error(
-      `Screen "${alt}": poster, videoDark and posterDark belong to a clip.`,
+      `Screen "${alt}": poster, videoDark, posterDark, screenVideo and screenPoster belong to a clip.`,
     );
   }
   if (aspect === undefined) {
@@ -121,13 +133,18 @@ export function Screen(props: ScreenProps) {
   }
   if (video) {
     validateClip(props);
-    const { poster, videoDark, posterDark } = props;
+    const { poster, videoDark, posterDark, screenVideo, screenPoster } = props;
     return (
       <ScreenClip
         video={video}
         poster={poster as string}
         videoDark={videoDark as string}
         posterDark={posterDark as string}
+        screen={
+          screenVideo && screenPoster
+            ? { video: screenVideo, poster: screenPoster }
+            : undefined
+        }
         alt={alt}
         caption={caption}
       />

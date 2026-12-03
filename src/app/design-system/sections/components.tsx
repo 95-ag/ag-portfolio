@@ -736,10 +736,11 @@ export function ComponentsSections() {
               "A clip is baked by assets-source/screen-clips/bake.py into one 16:10 video per theme; the page shows the theme's render.",
               "A clip loops while half in view and pauses when it leaves; its pause button shows on hover, on focus and while paused.",
               "A click opens the clip in the Lightbox, looping; a pause there holds in the figure. Under reduced motion it waits for play.",
+              "On an upright window the Lightbox shows the recording alone (screenVideo, screenPoster), baked once for both themes.",
               "A pair can be one screen in an app's dark and light themes, dark on the left, shown in both site themes.",
             ]}
             spec={
-              'Stills: <ScreenFigure crop="whole | top | bottom" caption?><Screen image aspect alt focus? /></ScreenFigure> · Clip: <ScreenFigure caption?><Screen video poster videoDark posterDark alt /></ScreenFigure>'
+              'Stills: <ScreenFigure crop="whole | top | bottom" caption?><Screen image aspect alt focus? /></ScreenFigure> · Clip: <ScreenFigure caption?><Screen video poster videoDark posterDark screenVideo? screenPoster? alt /></ScreenFigure>'
             }
             headingLevel={4}
           >
@@ -750,6 +751,8 @@ export function ComponentsSections() {
                   poster="/design-system/samples/screen-clip-light.webp"
                   videoDark="/design-system/samples/screen-clip-dark.mp4"
                   posterDark="/design-system/samples/screen-clip-dark.webp"
+                  screenVideo="/design-system/samples/screen-clip-screen.mp4"
+                  screenPoster="/design-system/samples/screen-clip-screen.webp"
                   alt="Neutral sample clip: a test pattern on a phone screen"
                 />
               </ScreenFigure>
