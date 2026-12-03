@@ -11,7 +11,7 @@ import { mdxComponents } from "@/components/mdx/mdx-components";
 import { Heading } from "@/components/ui/display/heading";
 import { Related } from "@/components/ui/display/related";
 import { Breadcrumbs, type Crumb } from "@/components/ui/links/breadcrumbs";
-import { PostRail } from "@/components/writing/post-rail";
+import { PostFactLine, PostRail } from "@/components/writing/post-rail";
 import { TypeLabel } from "@/components/writing/type-label";
 import { getAllPosts, getPostBySlug, postColour } from "@/lib/content/posts";
 import { getRelatedForPost } from "@/lib/content/related";
@@ -100,7 +100,7 @@ export default async function PostPage({ params }: Props) {
       <Section>
         <Container>
           {/* The page wears its post's colour slot; the rail sits beside the column from 1200px (three columns,
-              the post centred) and above the header below it. */}
+              the post centred). Below it the rail's facts are the header's first line. */}
           <div
             data-page="post"
             data-page-colour={postColour(slug)}
@@ -110,12 +110,15 @@ export default async function PostPage({ params }: Props) {
               <Breadcrumbs trail={trail} />
             </div>
 
-            <div className="mb-[var(--spacing-xl)] rail-side:col-start-1 rail-side:row-span-3 rail-side:row-start-2 rail-side:mb-0">
+            <div className="hidden rail-side:col-start-1 rail-side:row-span-3 rail-side:row-start-2 rail-side:block">
               <PostRail post={post} />
             </div>
 
             <article className="rail-side:col-start-2">
               <header className="flex flex-col gap-[var(--spacing-lg)]">
+                <div className="rail-side:hidden">
+                  <PostFactLine post={post} />
+                </div>
                 <Heading level={1} type="display-title">
                   {fm.title}
                 </Heading>

@@ -7,7 +7,7 @@ import { ProjectHeader } from "@/components/project/project-header";
 import { ProjectOverview } from "@/components/project/project-overview";
 import { SectionProgressNav } from "@/components/project/section-progress-nav";
 import { TechStack } from "@/components/project/tech-stack";
-import { PostRail } from "@/components/writing/post-rail";
+import { PostFactLine, PostRail } from "@/components/writing/post-rail";
 import { PostTile, PostTiles } from "@/components/writing/post-tile";
 import { TypeLabel } from "@/components/writing/type-label";
 import { CREDITS } from "@/lib/content/credits";
@@ -539,13 +539,17 @@ export function DomainSections() {
           source="@/components/writing/post-rail"
           description="A post's facts beside its column: Updated, Published, Read, Tags and, when the post names a project, that project's own cover in its declared mode over its title, playing in view."
           points={[
-            "A wrapping row below 1200px; sticky and right-aligned from 1200px.",
+            "From 1200px: beside the post column, sticky and right-aligned.",
+            "Below 1200px the page shows PostFactLine instead, the header's first line: Published, Updated, reading time and tags, each fact unbreakable. The project is left to Related.",
           ]}
         >
           {/* Not wrapped in data-page-colour: that attribute lifts the ASCII mark colour for the whole page, gallery included. */}
-          <div className="max-w-[720px]">
+          <div className="flex max-w-[720px] flex-col gap-[var(--spacing-xl)]">
             <InertDemo>
               <PostRail post={demoPosts.art} />
+            </InertDemo>
+            <InertDemo>
+              <PostFactLine post={demoPosts.art} />
             </InertDemo>
           </div>
         </Specimen>

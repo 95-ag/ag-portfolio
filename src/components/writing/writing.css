@@ -318,6 +318,19 @@ html .ptile .ptile-art-over[data-colour] {
 .cover[data-variant="rail"] {
   aspect-ratio: 4 / 3;
 }
+.post-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--spacing-sm);
+  color: var(--ink-muted);
+}
+.post-facts > * {
+  white-space: nowrap;
+}
+.post-facts-tag {
+  color: var(--accent);
+}
 @media (min-width: 1200px) {
   .post-rail {
     position: sticky;
