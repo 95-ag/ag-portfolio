@@ -13,7 +13,7 @@ import geometry from "./screen-figure-geometry.json";
 type Crop = "whole" | "top" | "bottom";
 
 // Geometry from DESIGN.md → ScreenFigure, shared with the clip generator (assets-source/screen-clips/bake.py).
-// Inset is in cqh of the box, widths in cqw.
+// Inset is a % of the box's height, widths a % of its width (cqw).
 const { box: BOX, inset: INSET, width: WIDTH } = geometry;
 
 const FRAME =

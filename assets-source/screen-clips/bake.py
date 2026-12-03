@@ -36,7 +36,7 @@ from _tokens import REPO_ROOT, THEME_CSS, _pair, out_root  # noqa: E402
 GENERATOR = "assets-source/screen-clips/bake.py"
 GEOMETRY = json.loads((REPO_ROOT / "src/components/mdx/screen-figure-geometry.json").read_text(encoding="utf-8"))
 VIDEO_WIDTH = 1920
-# The Figure frame's border is CSS `border` (1px); the box's own corners stay CSS on the video element.
+# The Figure frame's border is CSS `border` (1px). The box's own corners stay CSS, on the box that clips the video.
 FRAME_LINE_PX = 1
 SUPERSAMPLE = 4
 CROPS = ("whole", "top", "bottom")
