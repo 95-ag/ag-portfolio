@@ -74,6 +74,16 @@ Splitting it that way is what makes the matching stage safe. Every listing is st
 
 Strict is the right setting, because the two kinds of mistake cost very different amounts. A false merge puts a wrong price on a real part. A duplicate row costs a shopper a second glance. So the design never guesses at identity: where it cannot be certain, it escalates — and where it still cannot be certain, it hands the pair to a person rather than deciding quietly.
 
+<Diagram
+  src="/projects/components-radar/system-map.svg"
+  alt="Seventeen retailer storefronts feed three shared scraper transports covering twelve stores and five bespoke paths, which land 184,801 raw listings in one Postgres database; normalize, resolve and serve follow in turn. Drawn apart below them, the public beta runs on the search prototype over a merged export of 132,884 classified products."
+  caption="The four stages as built. Listings are kept exactly as collected, so how a part number is read can change without re-scraping; the public beta, drawn apart, runs on the search prototype over a merged export of the catalog."
+  aspect="376/552"
+  width="xs"
+  wideSrc="/projects/components-radar/system-map-wide.svg"
+  wideAspect="894/256"
+/>
+
 ## Architecture
 
 **Collection: three shared transports, five bespoke paths.** Seventeen stores did not mean seventeen scrapers. Most storefronts run on a handful of e-commerce platforms, and each platform has one way in that works for every shop using it, so twelve of the 17 are covered by three reusable paths.
@@ -89,7 +99,15 @@ Every store implements the same two methods, `discover()` to find what to crawl 
 
 **Storage and queueing: one database.** Scraping 17 stores means thousands of small jobs, and something has to track which ones are done. That tracker normally arrives as a second piece of infrastructure to run, pay for, and keep in step with the database. Here it lives inside the database itself, one queue per store, so a finished job and the rows it produced are saved in the same breath — a crash cannot leave one without the other, and there is one service to operate rather than three. The database is a custom Postgres image carrying the queue extension and a vector-similarity base; its connection ceiling is raised from the stock 100 to 150, and no higher, because a fleet of many small processes needs the headroom while the deployed container is capped at 2GB of memory.
 
-**Matching: the strictest test first, then widening.** Identity is keyed on the manufacturer's own part number, matched exactly. What that does not settle goes to a similarity check on meaning rather than spelling, compared only against listings in the same category from the same manufacturer — comparing every listing against every other would mean roughly seventeen billion comparisons. Anything still unsettled goes to a review queue built for human operators, and only the genuinely ambiguous pairs reach an AI judgment call. It is an escalation ladder rather than a scoring function: each rung is a decision, not a contribution to a total.
+**Matching: the strictest test first, then widening.** Identity is keyed on the manufacturer's own part number, matched exactly. What that does not settle goes to a similarity check on meaning rather than spelling, compared only against listings in the same category from the same manufacturer — comparing every listing against every other would mean roughly seventeen billion comparisons. Pairs the similarity check leaves uncertain go to an AI judgment call, and only what that still cannot settle reaches a review queue built for human operators. It is an escalation ladder rather than a scoring function: each rung is a decision, not a contribution to a total.
+
+<Diagram
+  src="/projects/components-radar/matching-ladder.svg"
+  alt="A ladder of four rungs, strictest first: the exact manufacturer part number; similarity on meaning, compared only within the same category and manufacturer; an AI judgment call on the pairs similarity leaves uncertain; and a human review queue for what the AI cannot settle. Each rung either decides a pair, as one record or kept apart, or passes it down to the next."
+  caption="Each rung either decides a pair or passes it down: a decision at every step, not a score summed across them. The AI sees only what similarity leaves uncertain, and people only what the AI cannot settle."
+  aspect="436/316"
+  width="sm"
+/>
 
 The strictness is deliberate. `BC547`, `BC547A`, and `BC547B` are three different gain bins (grades of the same transistor) and stay three records. Parts that merely do the same job are never grouped — `BC547` and `2N2222` stay apart. Only known clone pairs, such as `SS8050` and `8050` or `LM7805` and `L7805`, are matched, through an alias list that names each pair explicitly rather than inferring it.
 
@@ -98,6 +116,14 @@ The strictness is deliberate. `BC547`, `BC547A`, and `BC547B` are three differen
 ## Workflow
 
 A run has to be safe to start, safe to interrupt, and honest about what it captured. Operating a 17-store fleet solo makes those three properties worth more than throughput, so the run lifecycle is where a disproportionate amount of the engineering went.
+
+<Diagram
+  src="/projects/components-radar/run-lifecycle.svg" motionSrc="/projects/components-radar/run-lifecycle.motion.svg"
+  alt="One collection run. On the left the master starts safely, discovers work into the store's queue, waits for the queue to drain, and closes the run with its outcome recomputed in SQL. On the right, two always-running workers share out the queue's messages; a failed message goes to Retry and back to the queue, and after four tries it is set aside in a dead-letter queue."
+  caption="One run, start to finish: the master opens and closes it, while workers that stay up between runs share out the store's queue."
+  aspect="484/280"
+  width="xl"
+/>
 
 **Starting a run** begins with a lock file created atomically by the operating system, which makes it impossible for a second collection of the same store to start — not unlikely, impossible. The store's database row and its queue are then created if absent, both safe to repeat. A pre-flight check refuses to start at all if a previous run is still marked running or the queue still holds messages from one, and it names the exact command that clears the condition instead of leaving the operator to work it out. Fleet-wide, each process waits a random interval of up to two minutes before opening its first connections, so a dozen starting together do not hit the database in the same instant.
 
@@ -130,6 +156,14 @@ Three stores had been written off as reachable only from a home internet connect
 
 Category classification first entered search ranking as an additive bonus. The bonus was large relative to the term reflecting where retrieval had placed a result, so one wrong label buried good matches. Two strong matches for a module query, ranked fifth and fourteenth by combined keyword and vector retrieval, fell to 496th and 1,548th once category was applied.
 
+<Diagram
+  src="/projects/components-radar/rank-drop.svg"
+  alt="Ranks on a log scale, first at the top. Two strong matches retrieved 5th and 14th of 1,500 by fused keyword and vector search fall to 496th and 1,548th of 2,732 once the additive category bonus is applied."
+  caption="Under the additive bonus, one wrong category label outweighed where retrieval had placed a match. The bounded multiplicative boost that replaced it can lift a good match but never bury one."
+  aspect="424/418"
+  width="sm"
+/>
+
 The bonus was replaced with a bounded multiplicative boost: category can lift an already-good match but never push a poorly retrieved one above a well-retrieved one. The bounded form is what the beta runs.
 
 ### A cheap prototype settled the search design
@@ -137,6 +171,16 @@ The bonus was replaced with a bounded multiplicative boost: category can lift an
 Search was the one stage where the right approach was genuinely uncertain, and the wrong answer would have been expensive to unpick later. So rather than build it properly and hope, a deliberately disposable version came first — cheap enough to throw away, real enough to answer the question. It indexed 132,884 already-classified products from a merged export of the catalog as it stood then, matched each query both on wording and on meaning, and used an AI step to read the query's intent before searching. It found the right parts, which was the answer the real build needed. It also surfaced the ranking defect above, at the stage where fixing it cost an afternoon.
 
 It worked well enough that Components101 chose to put it in front of users as the public beta rather than wait. That was their call and a reasonable one — but it does mean the live beta is still the prototype, not the production design it was built to validate.
+
+<ScreenFigure caption="The live public beta, recorded in December 2026: a search for BC547 returns each shop's listing as its own row. Components101 has extended the site since handover.">
+  <Screen
+    video="/projects/components-radar/beta-search-light.mp4"
+    poster="/projects/components-radar/beta-search-light.webp"
+    videoDark="/projects/components-radar/beta-search-dark.mp4"
+    posterDark="/projects/components-radar/beta-search-dark.webp"
+    alt="Screen recording of the Components Radar public beta: BC547 is typed into the search box, and the results arrive as separate rows from QuartzComponents, Robu.in and Fabtolab, each with its own price and stock."
+  />
+</ScreenFigure>
 
 ## Outcomes
 
