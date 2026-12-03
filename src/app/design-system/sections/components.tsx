@@ -827,6 +827,41 @@ export function ComponentsSections() {
           </Specimen>
 
           <Specimen
+            id="mdx-diagram-motion"
+            name="Diagram · animated"
+            source="@/components/mdx/diagram"
+            description="A diagram of a sequence over time may add motionSrc, its animated twin. The static diagram paints first; the twin plays while half the figure is in view, with a pause control on hover and focus. Under reduced motion, and in the Lightbox, the static diagram shows."
+            spec="one play, then a 5s rest · transform and opacity only"
+            headingLevel={4}
+          >
+            <Diagram
+              src="/design-system/samples/diagram-motion.svg"
+              motionSrc="/design-system/samples/diagram-motion.motion.svg"
+              alt="Neutral sample diagram: input flows to a model, which produces an output"
+              caption="Diagram with motionSrc: a message passes through, then rests"
+            />
+          </Specimen>
+
+          <Specimen
+            id="mdx-diagram-wide"
+            name="Diagram · wide drawing"
+            source="@/components/mdx/diagram"
+            description="A diagram that reads badly at one shape may add wideSrc and wideAspect, a landscape drawing of the same content. Below md the figure shows src at its width; from md it shows the wide drawing at the column's width. The browser fetches only the drawing on screen, and the Lightbox opens that one. Resize across 768px to see the switch."
+            spec="switch at md (768px) · one fetch per width · no animated twin"
+            headingLevel={4}
+          >
+            <Diagram
+              src="/design-system/samples/diagram-wide-narrow.svg"
+              aspect="152/252"
+              width="xs"
+              wideSrc="/design-system/samples/diagram-wide.svg"
+              wideAspect="480/76"
+              alt="Neutral sample diagram: input flows to a model, which produces an output"
+              caption="Diagram with wideSrc: stacked on a phone, in a row from md"
+            />
+          </Specimen>
+
+          <Specimen
             id="mdx-figure-width"
             name="Figure width scale"
             source="@/components/mdx/figure-width"

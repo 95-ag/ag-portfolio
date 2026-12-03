@@ -23,9 +23,15 @@ export interface LightboxClip {
   onOpenChange: (open: boolean) => void;
 }
 
+/** A landscape drawing of the same image for wider screens: the Lightbox shows whichever the page is showing. */
+export interface LightboxWide {
+  src: string;
+  media: string;
+}
+
 type LightboxMedia =
-  | { src: string; clip?: never }
-  | { clip: LightboxClip; src?: never };
+  | { src: string; wide?: LightboxWide; clip?: never }
+  | { clip: LightboxClip; src?: never; wide?: never };
 
 type LightboxTriggerProps = LightboxMedia & {
   alt: string;
@@ -42,6 +48,7 @@ const CLIP_TRIGGER =
 
 export function LightboxTrigger({
   src,
+  wide,
   clip,
   alt,
   caption,
@@ -70,6 +77,7 @@ export function LightboxTrigger({
         createPortal(
           <LightboxDialog
             src={src}
+            wide={wide}
             clip={clip}
             alt={alt}
             caption={caption}
@@ -85,6 +93,7 @@ export function LightboxTrigger({
 // Internal: the trigger has already enforced exactly one of src or clip.
 interface LightboxDialogProps {
   src?: string;
+  wide?: LightboxWide;
   clip?: LightboxClip;
   alt: string;
   caption?: string;
@@ -94,6 +103,7 @@ interface LightboxDialogProps {
 
 function LightboxDialog({
   src,
+  wide,
   clip,
   alt,
   caption,
@@ -150,15 +160,19 @@ function LightboxDialog({
         {clip ? (
           <LightboxVideo clip={clip} alt={alt} />
         ) : (
-          <Image
-            src={src as string}
-            alt={alt}
-            unoptimized
-            width={0}
-            height={0}
-            sizes="100vw"
-            className="h-auto min-h-0 w-auto max-w-full object-contain"
-          />
+          // `contents`, so the image stays the figure's flex item and keeps its sizing
+          <picture className="contents">
+            {wide && <source media={wide.media} srcSet={wide.src} />}
+            <Image
+              src={src as string}
+              alt={alt}
+              unoptimized
+              width={0}
+              height={0}
+              sizes="100vw"
+              className="h-auto min-h-0 w-auto max-w-full object-contain"
+            />
+          </picture>
         )}
         {caption && (
           <figcaption className="body-caption text-center">
