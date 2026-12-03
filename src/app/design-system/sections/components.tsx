@@ -728,49 +728,78 @@ export function ComponentsSections() {
             id="mdx-screen-figure"
             name="ScreenFigure"
             source="@/components/mdx/screen-figure"
-            description="One or two phone screens on a 16:10 box the width of the text column, each whole or cropped."
+            description="One or two phone screens on a 16:10 box the width of the text column, each whole or cropped, or one clip filling the box."
             points={[
               "crop whole shows the full screen, as tall as the box less its inset.",
               "crop top runs a screen off the box's bottom edge; crop bottom runs it off the top.",
               "A cropped screen opens whole in the Lightbox; focus scrolls a cropped screen to a part mid-screen.",
+              "A clip is baked by assets-source/screen-clips/bake.py into one 16:10 video per theme; the page shows the theme's render.",
+              "A pair can be one screen in an app's dark and light themes, dark on the left, shown in both site themes.",
             ]}
             spec={
-              '<ScreenFigure crop="whole | top | bottom" caption?><Screen image | video poster alt aspect? focus? /></ScreenFigure>'
+              '<ScreenFigure crop?="whole | top | bottom" caption?><Screen image aspect focus? alt /> | <Screen video poster videoDark posterDark alt /></ScreenFigure>'
             }
             headingLevel={4}
           >
             <div className="prose-content">
-              <ScreenFigure crop="whole" caption="Whole: a still beside a clip">
+              <ScreenFigure caption="Clip: baked with its ground, frame and crop, one render per theme">
+                <Screen
+                  video="/design-system/samples/screen-clip-light.mp4"
+                  poster="/design-system/samples/screen-clip-light.webp"
+                  videoDark="/design-system/samples/screen-clip-dark.mp4"
+                  posterDark="/design-system/samples/screen-clip-dark.webp"
+                  alt="Neutral sample clip: a test pattern on a phone screen"
+                />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="whole"
+                caption="Whole: a pair, each at its own aspect"
+              >
                 <Screen
                   image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
                   alt="Neutral sample phone screen"
                 />
                 <Screen
-                  video="/design-system/samples/clip.mp4"
-                  poster="/design-system/samples/clip-poster.webp"
-                  alt="Neutral sample clip: a square moving left to right"
+                  image="/design-system/samples/screen-2.svg"
+                  aspect="590/980"
+                  alt="Second neutral sample phone screen"
                 />
               </ScreenFigure>
               <ScreenFigure
                 crop="top"
-                caption="Top: one screen, cropped to its top"
+                caption="Top: a pair, as one screen's dark and light captures sit, dark on the left"
               >
                 <Screen
                   image="/design-system/samples/screen-1.svg"
-                  alt="Neutral sample phone screen, top"
+                  aspect="590/1278"
+                  alt="Neutral sample phone screen, top, left of a pair"
+                />
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
+                  alt="Neutral sample phone screen, top, right of a pair"
                 />
               </ScreenFigure>
               <ScreenFigure
                 crop="bottom"
-                caption="Bottom: a pair, cropped to their bottoms"
+                caption="Bottom: one screen, cropped to its bottom"
               >
                 <Screen
                   image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
                   alt="Neutral sample phone screen, bottom"
                 />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="top"
+                caption="Focus: a cropped screen scrolled to its middle"
+              >
                 <Screen
                   image="/design-system/samples/screen-1.svg"
-                  alt="Second neutral sample phone screen, bottom"
+                  aspect="590/1278"
+                  focus="40"
+                  alt="Neutral sample phone screen, middle"
                 />
               </ScreenFigure>
             </div>
