@@ -737,7 +737,7 @@ export function ComponentsSections() {
               "A pair can be one screen in an app's dark and light themes, dark on the left, shown in both site themes.",
             ]}
             spec={
-              '<ScreenFigure crop?="whole | top | bottom" caption?><Screen image aspect focus? alt /> | <Screen video poster videoDark posterDark alt /></ScreenFigure>'
+              'Stills: <ScreenFigure crop="whole | top | bottom" caption?><Screen image aspect alt focus? /></ScreenFigure> · Clip: <ScreenFigure caption?><Screen video poster videoDark posterDark alt /></ScreenFigure>'
             }
             headingLevel={4}
           >
