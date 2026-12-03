@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { LightboxTrigger } from "@/components/ui/display/lightbox";
+import { ScreenClip } from "./screen-clip";
 import geometry from "./screen-figure-geometry.json";
 
 const CROPS = ["whole", "top", "bottom"] as const;
@@ -107,30 +108,6 @@ function validateStill({
   }
 }
 
-function BakedClip({ video, poster, videoDark, posterDark, alt }: ScreenProps) {
-  const renders = [
-    { src: video, poster, theme: "block [[data-theme=dark]_&]:hidden" },
-    {
-      src: videoDark,
-      poster: posterDark,
-      theme: "hidden [[data-theme=dark]_&]:block",
-    },
-  ];
-  return renders.map(({ src, poster: still, theme }) => (
-    <video
-      key={src}
-      src={src}
-      poster={still}
-      aria-label={alt}
-      controls
-      muted
-      playsInline
-      preload="none"
-      className={`${theme} absolute inset-0 h-full w-full object-cover`}
-    />
-  ));
-}
-
 // Placement comes from the parent through props, so Screen stays a server component.
 export function Screen(props: ScreenProps) {
   const { image, video, alt, aspect, focus, crop, pair, caption } =
@@ -144,7 +121,17 @@ export function Screen(props: ScreenProps) {
   }
   if (video) {
     validateClip(props);
-    return <BakedClip {...props} />;
+    const { poster, videoDark, posterDark } = props;
+    return (
+      <ScreenClip
+        video={video}
+        poster={poster as string}
+        videoDark={videoDark as string}
+        posterDark={posterDark as string}
+        alt={alt}
+        caption={caption}
+      />
+    );
   }
   validateStill(props as PlacedScreenProps);
   const ratio = heightPerWidth(aspect as string, alt);
