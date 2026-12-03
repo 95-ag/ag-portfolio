@@ -10,7 +10,8 @@ import {
 import { LightboxTrigger } from "@/components/ui/display/lightbox";
 import geometry from "./screen-figure-geometry.json";
 
-type Crop = "whole" | "top" | "bottom";
+const CROPS = ["whole", "top", "bottom"] as const;
+type Crop = (typeof CROPS)[number];
 
 // Geometry from DESIGN.md → ScreenFigure, shared with the clip generator (assets-source/screen-clips/bake.py).
 // Inset is a % of the box's height, widths a % of its width (cqw).
@@ -53,6 +54,7 @@ function heightPerWidth(aspect: string, alt: string): number {
 }
 
 function validateClip({
+  video,
   poster,
   videoDark,
   posterDark,
@@ -63,6 +65,11 @@ function validateClip({
   if (!(poster && videoDark && posterDark)) {
     throw new Error(
       `Screen "${alt}": a clip needs video, poster, videoDark and posterDark.`,
+    );
+  }
+  if (video === videoDark || poster === posterDark) {
+    throw new Error(
+      `Screen "${alt}": a clip's light and dark renders must be different files.`,
     );
   }
   if (aspect !== undefined || focus !== undefined) {
@@ -128,6 +135,10 @@ function BakedClip({ video, poster, videoDark, posterDark, alt }: ScreenProps) {
 export function Screen(props: ScreenProps) {
   const { image, video, alt, aspect, focus, crop, pair, caption } =
     props as PlacedScreenProps;
+  // ScreenFigure always passes `pair`, so its absence means a Screen placed directly in MDX, outside any box.
+  if (pair === undefined) {
+    throw new Error(`Screen "${alt}": use Screen inside a ScreenFigure.`);
+  }
   if (Boolean(image) === Boolean(video)) {
     throw new Error(`Screen "${alt}": set exactly one of image or video.`);
   }
@@ -206,6 +217,11 @@ export function ScreenFigure({ crop, caption, children }: ScreenFigureProps) {
   if (clip && (screens.length > 1 || crop !== undefined)) {
     throw new Error(
       "ScreenFigure: a clip is alone in its box and takes no crop; its crop is baked in.",
+    );
+  }
+  if (crop !== undefined && !CROPS.includes(crop)) {
+    throw new Error(
+      `ScreenFigure: crop "${crop}" is not one of ${CROPS.join(" | ")}.`,
     );
   }
   if (!clip && crop === undefined) {
