@@ -1,0 +1,212 @@
+"""
+bake.py — bakes a portrait screen recording into a 16:10 video per site theme, for ScreenFigure's clip box.
+
+    .venv/bin/python assets-source/screen-clips/bake.py <config.json> [--dry-run]
+
+Each clip becomes four files beside its `out` stem: `<out>-light.mp4`, `<out>-dark.mp4` and a WebP poster of each
+render's first frame (`<out>-light.webp`, `<out>-dark.webp`). The ground, the screen's frame and its crop are in the
+video, so the page only has to show it at the box's size. Spec: DESIGN.md → ScreenFigure.
+
+Config — a JSON object with one key, `clips`, a list of:
+    source  a video file (path from the repo root, or absolute), or `lavfi:<filtergraph>` for an ffmpeg test source
+    out     the output stem, from the repo root (ASSET_OUT_ROOT redirects it, as for every generator)
+    crop    "whole" | "top" | "bottom" — the same crops as a still in ScreenFigure
+    focus   optional, 0–100: the share of the screen's height scrolled past (cropped clips only)
+    trim    optional, [start, end] in seconds of the source
+
+Geometry is read from src/components/mdx/screen-figure-geometry.json, which the component imports too; the ground,
+hairline and frame radius from src/styles/theme.css. The frame is drawn as it looks in a box `frameReferenceWidth`
+wide and scaled with the video. `--dry-run` lists what would be written and writes nothing.
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from fractions import Fraction
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _tokens import REPO_ROOT, THEME_CSS, _pair, out_root  # noqa: E402
+
+GENERATOR = "assets-source/screen-clips/bake.py"
+GEOMETRY = json.loads((REPO_ROOT / "src/components/mdx/screen-figure-geometry.json").read_text(encoding="utf-8"))
+VIDEO_WIDTH = 1920
+# The Figure frame's border is CSS `border` (1px); the box's own corners stay CSS on the video element.
+FRAME_LINE_PX = 1
+SUPERSAMPLE = 4
+CROPS = ("whole", "top", "bottom")
+
+
+def theme_colours() -> dict[str, dict[str, str]]:
+    css = THEME_CSS.read_text(encoding="utf-8")
+    ground = _pair(css, "--surface-elevated")
+    hairline = _pair(css, "--hairline")
+    return {
+        "light": {"ground": ground[0], "hairline": hairline[0]},
+        "dark": {"ground": ground[1], "hairline": hairline[1]},
+    }
+
+
+def frame_radius_px() -> float:
+    css = THEME_CSS.read_text(encoding="utf-8")
+    match = re.search(r"^\s*--radius-md:\s*(\d+(?:\.\d+)?)px;", css, re.M)
+    assert match, "--radius-md: expected a px value in theme.css"
+    return float(match.group(1))
+
+
+def box_size() -> tuple[int, int]:
+    ratio = Fraction(GEOMETRY["box"])
+    height = VIDEO_WIDTH / ratio
+    assert height == int(height), f"box {GEOMETRY['box']} does not give a whole height at {VIDEO_WIDTH}px"
+    return VIDEO_WIDTH, int(height)
+
+
+def probe_size(source: str) -> tuple[int, int]:
+    target = ["-f", "lavfi", source[len("lavfi:"):]] if source.startswith("lavfi:") else [str(source_path(source))]
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+         *target],
+        capture_output=True, text=True, check=True,
+    )
+    width, height = (int(v) for v in out.stdout.strip().split(",")[:2])
+    return width, height
+
+
+def source_path(source: str) -> Path:
+    path = Path(source) if Path(source).is_absolute() else REPO_ROOT / source
+    assert path.is_file(), f"source not found: {path}"
+    return path
+
+
+def input_args(source: str, trim: list[float] | None) -> list[str]:
+    args: list[str] = []
+    if trim:
+        args += ["-ss", str(trim[0]), "-to", str(trim[1])]
+    if source.startswith("lavfi:"):
+        return [*args, "-f", "lavfi", "-i", source[len("lavfi:"):]]
+    return [*args, "-i", str(source_path(source))]
+
+
+def placement(crop: str, focus: float | None, src_w: int, src_h: int) -> tuple[int, int, int, int]:
+    """The screen's rect (x, y, w, h) in the video, by the same geometry as ScreenFigure's CSS."""
+    box_w, box_h = box_size()
+    inset = GEOMETRY["inset"] / 100 * box_h
+    if crop == "whole":
+        h = box_h - 2 * inset
+        w = h * src_w / src_h
+        return round((box_w - w) / 2), round(inset), round(w), round(h)
+    w = GEOMETRY["width"]["one"] / 100 * box_w
+    h = w * src_h / src_w
+    content_h = box_h - inset
+    if focus is None:
+        y = inset if crop == "top" else content_h - h
+    else:
+        y = inset - max(0.0, min(focus / 100 * h, h - content_h))
+    return round((box_w - w) / 2), round(y), round(w), round(h)
+
+
+def overlay(rect: tuple[int, int, int, int], colours: dict[str, str], path: Path) -> None:
+    """Ground-coloured corner wedges and the hairline ring, with a transparent window over the screen."""
+    box_w, box_h = box_size()
+    scale = box_w / GEOMETRY["frameReferenceWidth"] * SUPERSAMPLE
+    radius, line = frame_radius_px() * scale, FRAME_LINE_PX * scale
+    x, y, w, h = (v * SUPERSAMPLE for v in rect)
+    outer = (x, y, x + w - 1, y + h - 1)
+    inner = (x + line, y + line, x + w - 1 - line, y + h - 1 - line)
+
+    size = (box_w * SUPERSAMPLE, box_h * SUPERSAMPLE)
+    rounded = Image.new("L", size, 0)
+    ImageDraw.Draw(rounded).rounded_rectangle(outer, radius=radius, fill=255)
+    window = Image.new("L", size, 0)
+    ImageDraw.Draw(window).rounded_rectangle(inner, radius=max(0.0, radius - line), fill=255)
+    square = Image.new("L", size, 0)
+    ImageDraw.Draw(square).rectangle(outer, fill=255)
+
+    wedges = Image.composite(square, Image.new("L", size, 0), Image.eval(rounded, lambda v: 255 - v))
+    ring = Image.composite(rounded, Image.new("L", size, 0), Image.eval(window, lambda v: 255 - v))
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    layer.paste(Image.new("RGBA", size, colours["ground"]), mask=wedges)
+    layer.paste(Image.new("RGBA", size, colours["hairline"]), mask=ring)
+    layer.resize((box_w, box_h), Image.Resampling.LANCZOS).save(path)
+
+
+def bake(clip: dict, theme: str, colours: dict[str, str], stem: Path, work: Path) -> None:
+    source, crop, trim = clip["source"], clip["crop"], clip.get("trim")
+    focus = clip.get("focus")
+    src_w, src_h = probe_size(source)
+    rect = placement(crop, focus, src_w, src_h)
+    box_w, box_h = box_size()
+    overlay_png = work / f"{stem.name}-{theme}-overlay.png"
+    overlay(rect, colours, overlay_png)
+
+    x, y, w, h = rect
+    graph = (
+        f"color=c={colours['ground']}:s={box_w}x{box_h}:r=30,format=gbrp[ground];"
+        f"[0:v]scale={w}:{h}:flags=lanczos:in_color_matrix=bt709,format=gbrap[screen];"
+        f"[ground][screen]overlay=x={x}:y={y}:shortest=1:format=gbrp[placed];"
+        f"[placed][1:v]overlay=0:0:shortest=1:format=gbrp,"
+        "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[out]"
+    )
+    mp4 = stem.with_name(f"{stem.name}-{theme}.mp4")
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", *input_args(source, trim), "-loop", "1", "-i", str(overlay_png),
+        "-filter_complex", graph, "-map", "[out]", "-an",
+        "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-pix_fmt", "yuv420p",
+        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
+        "-movflags", "+faststart", "-metadata", f"comment=Generated by {GENERATOR}", str(mp4),
+    ], check=True)
+
+    frame_png = work / f"{stem.name}-{theme}-frame0.png"
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-frames:v", "1",
+        "-vf", "scale=in_color_matrix=bt709:in_range=tv,format=rgb24", str(frame_png),
+    ], check=True)
+    exif = Image.Exif()
+    exif[0x010E] = f"Generated by {GENERATOR}"  # ImageDescription
+    Image.open(frame_png).save(stem.with_name(f"{stem.name}-{theme}.webp"), "WEBP", quality=90, exif=exif)
+
+
+def validate(clip: dict) -> None:
+    assert {"source", "out", "crop"} <= clip.keys(), f"clip needs source, out and crop: {clip}"
+    assert clip["crop"] in CROPS, f"crop must be one of {CROPS}: {clip}"
+    focus = clip.get("focus")
+    if focus is not None:
+        assert clip["crop"] != "whole", f"focus applies to a cropped clip only: {clip}"
+        assert 0 <= focus <= 100, f"focus must be 0–100: {clip}"
+    trim = clip.get("trim")
+    if trim is not None:
+        assert len(trim) == 2 and 0 <= trim[0] < trim[1], f"trim must be [start, end]: {clip}"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    parser.add_argument("config", type=Path)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+
+    clips = json.loads(args.config.read_text(encoding="utf-8"))["clips"]
+    assert clips, f"{args.config}: no clips"
+    for clip in clips:
+        validate(clip)
+    colours = theme_colours()
+
+    for clip in clips:
+        stem = out_root() / clip["out"]
+        outputs = [stem.with_name(f"{stem.name}-{t}.{ext}") for t in colours for ext in ("mp4", "webp")]
+        if args.dry_run:
+            print("\n".join(str(p) for p in outputs))
+            continue
+        stem.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory() as work:
+            for theme, theme_colour in colours.items():
+                bake(clip, theme, theme_colour, stem, Path(work))
+        print("\n".join(str(p) for p in outputs))
+
+
+if __name__ == "__main__":
+    main()
