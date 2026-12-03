@@ -39,11 +39,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  // publishedAt is the project's own date, not the page's, so only a real updatedAt becomes a lastmod.
   const projectRoutes: MetadataRoute.Sitemap = projects.map((p) => ({
     url: `${SITE_URL}/work/${p.slug}`,
-    lastModified: new Date(
-      p.frontmatter.updatedAt ?? p.frontmatter.publishedAt,
-    ),
+    ...(p.frontmatter.updatedAt
+      ? { lastModified: new Date(p.frontmatter.updatedAt) }
+      : {}),
     changeFrequency: "yearly" as const,
     priority: 0.7,
   }));
