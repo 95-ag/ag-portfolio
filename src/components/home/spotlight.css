@@ -211,9 +211,9 @@
   transform: scaleX(1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The 7s fill matches the rotation: a declared exception to the duration scale. */
+  /* The 7.7s fill matches the rotation: a declared exception to the duration scale. */
   .spot[data-auto="true"] .spot-tab[aria-selected="true"] .spot-bar i {
-    animation: spot-fill 7s linear both;
+    animation: spot-fill 7.7s linear both;
   }
 }
 @keyframes spot-fill {
