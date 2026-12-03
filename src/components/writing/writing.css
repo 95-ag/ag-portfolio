@@ -27,13 +27,10 @@
   pointer-events: none;
 }
 .type-label-name {
-  color: var(--ink-muted);
+  color: var(--g-ink, var(--ink-muted));
 }
 .type-label-addon {
   color: var(--g-ink, var(--accent));
-}
-html[data-theme="dark"] .type-label-name {
-  color: var(--g-ink, var(--ink-muted));
 }
 
 /* ───────── Tiles ───────── */

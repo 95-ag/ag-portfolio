@@ -15,6 +15,7 @@ import { PostRail } from "@/components/writing/post-rail";
 import { TypeLabel } from "@/components/writing/type-label";
 import { getAllPosts, getPostBySlug, postColour } from "@/lib/content/posts";
 import { getRelatedForPost } from "@/lib/content/related";
+import { POST_TYPE_GROUP } from "@/lib/schemas/post";
 import {
   buildBlogPostingSchema,
   buildBreadcrumbSchema,
@@ -119,7 +120,9 @@ export default async function PostPage({ params }: Props) {
                   {fm.title}
                 </Heading>
                 {fm.subtitle && <p className="body-secondary">{fm.subtitle}</p>}
-                <TypeLabel type={fm.type} addons={fm.addons} />
+                <div data-post-group={POST_TYPE_GROUP[fm.type]}>
+                  <TypeLabel type={fm.type} addons={fm.addons} />
+                </div>
               </header>
 
               <div className="prose-content mt-[var(--spacing-3xl)]">
