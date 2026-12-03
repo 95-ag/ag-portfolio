@@ -28,6 +28,10 @@
   position: absolute;
   inset: 0;
 }
+/* Handwritten notes are placed for 16:10; the 1:1 tile and the 4:3 rail crop past them (Hero Cover → Notes). */
+.cover:is([data-variant="tile"], [data-variant="rail"]) .cover-note {
+  display: none;
+}
 
 /* ───────── Artefacts ───────── */
 

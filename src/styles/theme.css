@@ -522,6 +522,8 @@ html[data-theme="dark"] [data-cover-dark="filled"] {
   --ink: var(--c-cover-text);
   --ink-muted: var(--c-cover-muted);
   --accent: var(--c-cover-marks);
+  /* Filled inverts marker: the focal mark and the notes take the neutral, not the deeper hue. */
+  --cover-focal: var(--c-cover-text);
   --cover-ground: var(--c-cover);
   background-color: var(--c-cover);
 }
@@ -529,6 +531,7 @@ html[data-theme="dark"] [data-cover-dark="filled"] {
 html:not([data-theme="dark"]) [data-cover-light="marker"],
 html[data-theme="dark"] [data-cover-dark="marker"] {
   --accent: var(--c-ink);
+  --cover-focal: var(--c-ink);
   --cover-ground: var(--surface-elevated);
   background-color: var(--surface-elevated);
 }
