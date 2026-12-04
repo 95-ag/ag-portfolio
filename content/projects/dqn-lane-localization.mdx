@@ -14,7 +14,7 @@ cover:
   light: marker
   dark: marker
 heroImage: "/projects/dqn-lane-localization/cover.png"
-heroAlt: "Two-stage lane localization pipeline showing a DQL agent iteratively adjusting detected lane points toward ground truth on a highway image from the TuSimple dataset."
+heroAlt: "A highway frame from the TuSimple dataset with three sets of lane lines drawn over it: green for the real lanes, blue for the lane detector at 90.0% accuracy, and red for the DQN agent at 89.2%, labelled worse. Handwritten notes name each set."
 tags:
   - Reinforcement Learning
   - Deep Q-Learning
@@ -224,7 +224,7 @@ Visualizations are consistent with this interpretation: predicted curves appeare
 <Diagram
   src="/projects/dqn-lane-localization/full-road-reconstruction.png"
   alt="Full highway road image showing four reconstructed lane predictions in red and ground truth lane positions in bright green. The red predicted lanes closely follow the initial CV detections rather than converging toward the green ground truth."
-  caption="Full road reconstruction from the point localizer. Green: ground truth. Red: detected and localized lanes. The localized output closely tracks the initial detection — the DQL refinement step produced no net improvement."
+  caption="Full road reconstruction from the point localizer with the custom extractor (acc 0.805), not the best ResNet-50 model. Green: ground truth. Red: detected and localized lanes. The localized output closely tracks the initial detection — the DQL refinement step produced no net improvement."
   aspect="16/9"
   width="wide"
 />

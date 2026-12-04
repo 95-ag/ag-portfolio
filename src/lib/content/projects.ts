@@ -121,10 +121,10 @@ export function getAllProjects(): Project[] {
   // (a registered live cover, or a heroImage for the image and video kinds), and a static
   // hero must carry alt text. Dev/preview builds stay permissive (the hero may be empty
   // until the cover stage); only the live production build (VERCEL_ENV=production) fails.
-  // heroAlt is required only where a heroImage is the visible hero: live-cover projects also
-  // set heroImage as their OG raster, but the cover is aria-hidden and decorative, so alt
-  // text for it would render nothing. Every check reports together so one blocker never
-  // hides another.
+  // heroAlt is required only for the image and video kinds, where the heroImage is the hero a
+  // reader sees. A live or artefact cover is aria-hidden on the page; its heroImage is the OG
+  // raster, and its heroAlt, when set, becomes that share image's og:image:alt. Every check
+  // reports together so one blocker never hides another.
   if (process.env.VERCEL_ENV === "production") {
     const coverless = published.filter((p) => !p.frontmatter.cover);
     const sourceless = published.filter((p) => {
@@ -136,8 +136,8 @@ export function getAllProjects(): Project[] {
     });
     const unlabelled = published.filter(
       (p) =>
-        p.frontmatter.heroImage &&
-        !coverComponents[p.slug] &&
+        (p.frontmatter.cover?.kind === "image" ||
+          p.frontmatter.cover?.kind === "video") &&
         !p.frontmatter.heroAlt,
     );
 
@@ -158,7 +158,7 @@ export function getAllProjects(): Project[] {
     }
     if (unlabelled.length > 0) {
       problems.push(
-        `a static heroImage with no heroAlt: ${unlabelled
+        `an image or video hero with no heroAlt: ${unlabelled
           .map((p) => p.slug)
           .join(", ")}. Add heroAlt describing the hero image.`,
       );

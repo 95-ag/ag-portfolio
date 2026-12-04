@@ -46,7 +46,11 @@ export async function generateMetadata({ params }: Props) {
   const project = getProjectBySlug(slug);
   if (!project) return {};
   const fm = project.frontmatter;
-  const image = projectShareImage(fm) ?? SITE_OG_IMAGE;
+  const shared = projectShareImage(fm);
+  // heroAlt describes the hero and its raster; an ogImage override is a different picture, so it goes without.
+  const image = shared
+    ? { url: shared, alt: fm.ogImage ? undefined : fm.heroAlt }
+    : SITE_OG_IMAGE;
   return {
     title: fm.title,
     description: fm.metaDescription ?? fm.summary,
