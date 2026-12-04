@@ -406,6 +406,7 @@ export function SelfBuildingPortfolioCover() {
                 width={BOX_W}
                 height={BOX_H}
                 rx={5}
+                className="sbp-box"
                 fill="var(--surface)"
                 stroke="var(--hairline-strong)"
                 strokeWidth={1}

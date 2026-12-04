@@ -206,21 +206,21 @@
   --project-5-cover-muted: #08060c;
   --project-5-cover-marks: #180030;
 
-  --project-6-ink: #6ca5e0;
-  --project-6-cover: #3b72aa;
-  --project-6-cover-chip: #2c639a;
-  --project-6-cover-rule: #5f96d1;
-  --project-6-cover-text: #ffffff;
-  --project-6-cover-muted: #f5f8fb;
-  --project-6-cover-marks: #eff6ff;
+  --project-6-ink: #7dab95;
+  --project-6-cover: #154230;
+  --project-6-cover-chip: #053524;
+  --project-6-cover-rule: #376350;
+  --project-6-cover-text: #eef8f3;
+  --project-6-cover-muted: #93ab9f;
+  --project-6-cover-marks: #4bb88c;
 
-  --project-7-ink: #7dab95;
-  --project-7-cover: #154230;
-  --project-7-cover-chip: #053524;
-  --project-7-cover-rule: #376350;
-  --project-7-cover-text: #eef8f3;
-  --project-7-cover-muted: #93ab9f;
-  --project-7-cover-marks: #4bb88c;
+  --project-7-ink: #6ca5e0;
+  --project-7-cover: #3b72aa;
+  --project-7-cover-chip: #2c639a;
+  --project-7-cover-rule: #5f96d1;
+  --project-7-cover-text: #ffffff;
+  --project-7-cover-muted: #f5f8fb;
+  --project-7-cover-marks: #eff6ff;
 
   --project-8-ink: #ffa586;
   --project-8-cover: #ffa586;
@@ -264,8 +264,8 @@
 
   /* Post hues — every dark tile sits on the one dark tile ground, so only the ink differs */
   --post-short-ink: #d58a88;
-  --post-howto-ink: #ffa586;
-  --post-long-ink: #7dab95;
+  --post-howto-ink: #7dab95;
+  --post-long-ink: #6ca5e0;
   --post-critique-ink: #a797c6;
 }
 
@@ -522,8 +522,9 @@ html[data-theme="dark"] [data-cover-dark="filled"] {
   --ink: var(--c-cover-text);
   --ink-muted: var(--c-cover-muted);
   --accent: var(--c-cover-marks);
-  /* Filled inverts marker: the focal mark and the notes take the neutral, not the deeper hue. */
-  --cover-focal: var(--c-cover-text);
+  /* The focal mark and the notes keep the project's hue on filled; a cover whose notes cannot hold contrast in it
+     falls back to the neutral cover-text in its own stylesheet. */
+  --cover-focal: var(--c-cover-marks);
   --cover-ground: var(--c-cover);
   background-color: var(--c-cover);
 }

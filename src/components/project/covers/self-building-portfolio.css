@@ -45,6 +45,13 @@
   opacity: 0;
 }
 
+/* On a filled ground the stage boxes take the chip tone, so they read as panels rather than holes in the ground
+   (DESIGN.md → Hero Cover → Live SVG cover rules). */
+html:not([data-theme="dark"]) [data-cover-light="filled"] .sbp-box,
+html[data-theme="dark"] [data-cover-dark="filled"] .sbp-box {
+  fill: var(--surface-tag);
+}
+
 /* Play state as cover.css → Play defines it. */
 @media (prefers-reduced-motion: no-preference) {
   :is(
