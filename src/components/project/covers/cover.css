@@ -182,13 +182,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
   opacity: 0;
 }
 
-/* Lane localization — the reconstructed road. */
-.art-dqn .art-crop {
-  background-position: center;
-  background-size: cover;
-  transform-origin: 60% 55%;
-}
-
 /* Masked autoencoders — original, masked, reconstruction. */
 .art-mae .art-frame {
   position: absolute;
@@ -287,9 +280,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
     }
     & .art-mea .art-cat {
       animation-name: art-fadeout;
-    }
-    & .art-dqn .art-crop {
-      animation: art-drift 14s ease-in-out infinite alternate;
     }
     & .art-mae .art-m {
       animation-name: art-maem;
@@ -470,14 +460,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
   }
   100% {
     opacity: 1;
-  }
-}
-@keyframes art-drift {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.12) translate(-2%, 1.5%);
   }
 }
 @keyframes art-maem {
