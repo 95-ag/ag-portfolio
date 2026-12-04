@@ -4,13 +4,11 @@ import { DqnLaneLocalizationArtefact } from "./artefacts/dqn-lane-localization";
 import { MaskedAutoencodersArtefact } from "./artefacts/masked-autoencoders";
 import { ModelExtractionAttacksArtefact } from "./artefacts/model-extraction-attacks";
 import { SelfBuildingPortfolioArtefact } from "./artefacts/self-building-portfolio";
-import { MaskedAutoencodersCover } from "./masked-autoencoders";
 import { ModelExtractionAttacksCover } from "./model-extraction-attacks";
 import { SelfBuildingPortfolioCover } from "./self-building-portfolio";
 
 export const coverComponents: Record<string, React.ComponentType> = {
   "model-extraction-attacks": ModelExtractionAttacksCover,
-  "masked-autoencoders": MaskedAutoencodersCover,
   "self-building-portfolio": SelfBuildingPortfolioCover,
 };
 

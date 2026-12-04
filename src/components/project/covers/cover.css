@@ -182,33 +182,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
   opacity: 0;
 }
 
-/* Masked autoencoders — original, masked, reconstruction. */
-.art-mae .art-frame {
-  position: absolute;
-  inset: 8% 0 16%;
-  margin: 0 auto;
-  aspect-ratio: 1;
-}
-.art-mae .art-m,
-.art-mae .art-r {
-  opacity: 0;
-}
-.art-mae .art-steps {
-  position: absolute;
-  right: var(--spacing-md);
-  top: var(--spacing-md);
-  display: grid;
-  justify-items: end;
-}
-.art-mae .art-steps .art-lbl {
-  position: static;
-  grid-area: 1 / 1;
-  opacity: 0;
-}
-.art-mae .art-steps .art-o {
-  opacity: 1;
-}
-
 /* ───────── Play ───────── */
 
 /* A cover plays where it has focus: the frame says so (`data-playing`), an ancestor marked active (the spotlight's current slide), or an ancestor marked as a cover host is
@@ -219,28 +192,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
     [data-cover-active="true"] .cover,
     [data-cover-host]:is(:hover, :focus-within) .cover
   ) {
-    /* Live SVG covers: solid strokes draw in, then the Caveat notes write on, 0.3s apart. */
-    & [data-draw] {
-      stroke-dasharray: 1;
-      animation: cover-draw 1.2s cubic-bezier(0.45, 0.05, 0.25, 1) var(--d, 0s)
-        both;
-    }
-    & [data-note] {
-      animation: cover-note 0.45s ease-out 1.4s both;
-    }
-    & [data-note="1"] {
-      animation-delay: 1.7s;
-    }
-    & [data-note="2"] {
-      animation-delay: 2s;
-    }
-    & [data-note="3"] {
-      animation-delay: 2.3s;
-    }
-    & [data-note="4"] {
-      animation-delay: 2.6s;
-    }
-
     /* Artefacts: a loop of 8s or more, transform and opacity only. */
     & .art * {
       animation-duration: var(--art-loop);
@@ -281,27 +232,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
     & .art-mea .art-cat {
       animation-name: art-fadeout;
     }
-    & .art-mae .art-m {
-      animation-name: art-maem;
-      animation-duration: 9s;
-    }
-    & .art-mae .art-r {
-      animation-name: art-maer;
-      animation-duration: 9s;
-    }
-    /* biome-ignore lint/style/noDescendingSpecificity: a different property from the static opacity above, so the order cannot change which rule wins */
-    & .art-mae .art-o {
-      animation-name: art-lo;
-      animation-duration: 9s;
-    }
-    & .art-mae .art-mk {
-      animation-name: art-lm;
-      animation-duration: 9s;
-    }
-    & .art-mae .art-rc {
-      animation-name: art-lr;
-      animation-duration: 9s;
-    }
   }
   /* In dark the screenshots swap the other way round. */
   html[data-theme="dark"] :is(
@@ -319,22 +249,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
   }
 }
 
-@keyframes cover-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes cover-note {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes art-crl1 {
   0% {
     opacity: 0;
@@ -460,72 +374,6 @@ html[data-theme="dark"] .art-sbp .art-lt {
   }
   100% {
     opacity: 1;
-  }
-}
-@keyframes art-maem {
-  0%,
-  26% {
-    opacity: 0;
-  }
-  32%,
-  94% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes art-maer {
-  0%,
-  59% {
-    opacity: 0;
-  }
-  65%,
-  94% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes art-lo {
-  0%,
-  26% {
-    opacity: 1;
-  }
-  32%,
-  94% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes art-lm {
-  0%,
-  26% {
-    opacity: 0;
-  }
-  32%,
-  59% {
-    opacity: 1;
-  }
-  65%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes art-lr {
-  0%,
-  59% {
-    opacity: 0;
-  }
-  65%,
-  94% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
   }
 }
 
