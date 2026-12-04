@@ -18,7 +18,7 @@ interface ProjectSetEntry {
   frontmatter: { colour: number; featured: boolean };
 }
 
-// Rules over the whole project set: the spotlight's cap and one colour slot per project.
+// Rules over the whole project set: the spotlight's cap.
 export function assertProjectSet(projects: ProjectSetEntry[]): void {
   const featured = projects.filter((p) => p.frontmatter.featured);
   if (featured.length > MAX_FEATURED) {
@@ -26,15 +26,26 @@ export function assertProjectSet(projects: ProjectSetEntry[]): void {
       `Too many featured projects (${featured.length}). Maximum is ${MAX_FEATURED}.`,
     );
   }
+}
+
+// The loader re-reads the set on every call, so each shared slot is reported once per process.
+const reportedSharedSlots = new Set<string>();
+
+// Twelve slots cannot stay unique past twelve projects, so a shared slot warns rather than fails. Pass published
+// projects only: a draft must never hold a slot against a published one.
+export function warnSharedColours(projects: ProjectSetEntry[]): void {
   const slotOwner = new Map<number, string>();
   for (const { slug, frontmatter } of projects) {
     const owner = slotOwner.get(frontmatter.colour);
-    if (owner) {
-      throw new Error(
-        `Projects "${owner}" and "${slug}" share colour ${frontmatter.colour}; each project takes its own colour slot.`,
-      );
+    if (owner === undefined) {
+      slotOwner.set(frontmatter.colour, slug);
+      continue;
     }
-    slotOwner.set(frontmatter.colour, slug);
+    const message = `Projects "${owner}" and "${slug}" share colour ${frontmatter.colour}; pick an unused slot while one is free.`;
+    if (!reportedSharedSlots.has(message)) {
+      reportedSharedSlots.add(message);
+      console.warn(message);
+    }
   }
 }
 

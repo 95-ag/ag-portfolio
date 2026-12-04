@@ -14,6 +14,7 @@ import {
   assertNoClassName,
   assertProjectSet,
   assertPublicFiles,
+  warnSharedColours,
 } from "./validate";
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "projects");
@@ -114,6 +115,7 @@ export function getAllProjects(): Project[] {
 
   const projects = [...published, ...drafts];
   assertProjectSet(projects);
+  warnSharedColours(published);
 
   // Production release gate: a published project must declare a cover whose source exists
   // (a registered live cover, or a heroImage for the image and video kinds), and a static
