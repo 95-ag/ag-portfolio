@@ -9,7 +9,7 @@ import { mdxComponents } from "@/components/mdx/mdx-components";
 import { mdxOptions } from "@/components/mdx/mdx-options";
 import { Heading } from "@/components/ui/display/heading";
 import { Related } from "@/components/ui/display/related";
-import { Breadcrumbs, type Crumb } from "@/components/ui/links/breadcrumbs";
+import { Breadcrumbs } from "@/components/ui/links/breadcrumbs";
 import { PostFactLine, PostRail } from "@/components/writing/post-rail";
 import { TypeLabel } from "@/components/writing/type-label";
 import { getAllPosts, getPostBySlug, postColour } from "@/lib/content/posts";
@@ -20,7 +20,7 @@ import {
   buildBreadcrumbSchema,
   serializeJsonLd,
 } from "@/lib/seo/jsonld";
-import { AUTHOR_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, SITE_OG_IMAGE } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -69,17 +69,12 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
 
   const fm = post.frontmatter;
-  const trail: Crumb[] = [
+  const trail = [
     { name: "Home", href: "/" },
     { name: "Writing", href: "/writing" },
     { name: fm.title, href: `/writing/${slug}` },
   ];
-  const breadcrumbSchema = buildBreadcrumbSchema(
-    trail.map(({ name, href }) => ({
-      name,
-      url: href === "/" ? SITE_URL : `${SITE_URL}${href}`,
-    })),
-  );
+  const breadcrumbSchema = buildBreadcrumbSchema(trail);
   const blogPostingSchema = buildBlogPostingSchema(slug, fm);
   const related = getRelatedForPost(slug);
   // The post published before this one, newest-first like the index; the oldest post has none.

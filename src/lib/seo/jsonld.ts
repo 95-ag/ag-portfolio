@@ -119,7 +119,7 @@ export function buildBlogPostingSchema(slug: string, fm: PostFrontmatter) {
 }
 
 export function buildBreadcrumbSchema(
-  items: Array<{ name: string; url: string }>,
+  items: Array<{ name: string; href: string }>,
 ) {
   return {
     "@context": "https://schema.org",
@@ -128,7 +128,7 @@ export function buildBreadcrumbSchema(
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url,
+      item: item.href === "/" ? SITE_URL : `${SITE_URL}${item.href}`,
     })),
   };
 }

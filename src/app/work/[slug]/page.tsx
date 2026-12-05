@@ -14,7 +14,6 @@ import { ProjectOverview } from "@/components/project/project-overview";
 import { SectionProgressNav } from "@/components/project/section-progress-nav";
 import { TechStack } from "@/components/project/tech-stack";
 import { Related } from "@/components/ui/display/related";
-import type { Crumb } from "@/components/ui/links/breadcrumbs";
 import {
   coverSubject,
   getAllProjects,
@@ -27,7 +26,7 @@ import {
   projectShareImage,
   serializeJsonLd,
 } from "@/lib/seo/jsonld";
-import { AUTHOR_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, SITE_OG_IMAGE } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -83,17 +82,12 @@ export default async function ProjectPage({ params }: Props) {
   const fm = project.frontmatter;
   const softwareSourceCodeSchema = buildSoftwareSourceCodeSchema(slug, fm);
   // No visible trail on a project page; the structured data below still carries it.
-  const trail: Crumb[] = [
+  const trail = [
     { name: "Home", href: "/" },
     { name: "Work", href: "/work" },
     { name: fm.title, href: `/work/${slug}` },
   ];
-  const breadcrumbSchema = buildBreadcrumbSchema(
-    trail.map(({ name, href }) => ({
-      name,
-      url: href === "/" ? SITE_URL : `${SITE_URL}${href}`,
-    })),
-  );
+  const breadcrumbSchema = buildBreadcrumbSchema(trail);
   const related = getRelatedForProject(slug);
 
   return (
