@@ -1,5 +1,5 @@
 // Generator for the project share rasters (public/projects/<slug>/cover.png) — never hand-edit the PNGs.
-// Spec: project-cover-generation → Static OG raster — the cover's complete frame, 1200×750, dark theme, in its declared
+// The cover's complete frame, 1200×750, dark theme, in its declared
 // dark mode (its slot ground when filled, surface-elevated when marker).
 //
 //   node assets-source/og/cover-raster.mjs <slug…> [--base http://localhost:3000] [--out tmp/hero-covers/rasters]

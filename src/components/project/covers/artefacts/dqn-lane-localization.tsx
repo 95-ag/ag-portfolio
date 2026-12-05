@@ -110,7 +110,7 @@ export function DqnLaneLocalizationArtefact() {
         </svg>
       </div>
       {/* Notes in the 16:10 frame's own coordinates, outside the camera (positions and leaders computed by
-          tmp/hero-covers/dqn-leaders.py from the lanes: each leader leaves its line 8px off the stroke). */}
+          assets-source/covers/dqn_leaders.py from the lanes: each leader leaves its line 8px off the stroke). */}
       <svg
         className="dqn-notes"
         viewBox="0 0 1200 750"
