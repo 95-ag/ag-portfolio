@@ -692,10 +692,10 @@ export function SelfBuildingPortfolioCover() {
               n.endLen,
             );
             return (
-              <g key={n.lines[0]} className={`sbp-note-on-${ni}`}>
+              <g key={n.lines[0]} className={`cover-note sbp-note-on-${ni}`}>
                 {n.lines.map((line, i) => (
                   <text
-                    className={`cover-note ${i === 0 ? "sbp-note" : "sbp-note-2"}`}
+                    className={i === 0 ? "sbp-note" : "sbp-note-2"}
                     key={line}
                     x={n.x}
                     y={n.y + i * 30}

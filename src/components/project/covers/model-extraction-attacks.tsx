@@ -383,9 +383,9 @@ export function ModelExtractionAttacksCover() {
         </g>
 
         {/* ── NOTES (Caveat, focal colour — notebook gesture, head at the note), one after each beat. ── */}
-        <g className="mea-note-on-0">
+        <g className="cover-note mea-note-on-0">
           <text
-            className="cover-note mea-n0-l1"
+            className="mea-n0-l1"
             x="225"
             y="490"
             textAnchor="middle"
@@ -395,7 +395,7 @@ export function ModelExtractionAttacksCover() {
             entropy-ranked
           </text>
           <text
-            className="cover-note mea-n0-l2"
+            className="mea-n0-l2"
             x="225"
             y="522"
             textAnchor="middle"
@@ -417,9 +417,9 @@ export function ModelExtractionAttacksCover() {
             {...lead}
           />
         </g>
-        <g className="mea-note-on-1">
+        <g className="cover-note mea-note-on-1">
           <text
-            className="cover-note mea-n1-l1"
+            className="mea-n1-l1"
             x="310"
             y="168"
             textAnchor="middle"
@@ -441,9 +441,9 @@ export function ModelExtractionAttacksCover() {
             {...lead}
           />
         </g>
-        <g className="mea-note-on-2">
+        <g className="cover-note mea-note-on-2">
           <text
-            className="cover-note mea-n2-l1"
+            className="mea-n2-l1"
             x="845"
             y="605"
             textAnchor="middle"

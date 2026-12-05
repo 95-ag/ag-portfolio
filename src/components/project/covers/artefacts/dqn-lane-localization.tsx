@@ -50,11 +50,11 @@ interface NoteProps {
 
 function Note({ n, x, y, lines, d, barb }: NoteProps) {
   return (
-    <g className={`dqn-note-on-${n}`}>
+    <g className={`cover-note dqn-note-on-${n}`}>
       {lines.map((line, i) => (
         <text
           key={line}
-          className={`cover-note dqn-n${n}-l${i + 1}`}
+          className={`dqn-n${n}-l${i + 1}`}
           x={x}
           y={y + i * PITCH}
           style={noteStyle}

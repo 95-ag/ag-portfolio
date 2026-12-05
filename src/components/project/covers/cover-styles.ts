@@ -20,7 +20,7 @@ export const COVER_LABEL: CSSProperties = {
 // Secondary label (source names, frame captions) — pair with --ink-muted.
 export const COVER_SUBLABEL: CSSProperties = { ...COVER_MONO, fontSize: 15 };
 
-// Gate-3 Caveat annotation — pair with --accent.
+// Gate-3 Caveat annotation — pair with --cover-focal.
 export const COVER_ANNOTATION: CSSProperties = {
   fontFamily: "var(--font-caveat)",
   fontSize: 30,
