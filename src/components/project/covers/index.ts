@@ -2,8 +2,6 @@ import type React from "react";
 import { ComponentsRadarArtefact } from "./artefacts/components-radar";
 import { DqnLaneLocalizationArtefact } from "./artefacts/dqn-lane-localization";
 import { MaskedAutoencodersArtefact } from "./artefacts/masked-autoencoders";
-import { ModelExtractionAttacksArtefact } from "./artefacts/model-extraction-attacks";
-import { SelfBuildingPortfolioArtefact } from "./artefacts/self-building-portfolio";
 import { ModelExtractionAttacksCover } from "./model-extraction-attacks";
 import { SelfBuildingPortfolioCover } from "./self-building-portfolio";
 
@@ -22,8 +20,6 @@ export const artefactComponents: Record<
   React.ComponentType<{ caption: boolean }>
 > = {
   "components-radar": ComponentsRadarArtefact,
-  "self-building-portfolio": SelfBuildingPortfolioArtefact,
-  "model-extraction-attacks": ModelExtractionAttacksArtefact,
   "dqn-lane-localization": DqnLaneLocalizationArtefact,
   "masked-autoencoders": MaskedAutoencodersArtefact,
 };
