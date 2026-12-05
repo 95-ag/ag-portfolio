@@ -183,7 +183,7 @@
     color: var(--ink-muted);
   }
 
-  /* Tablet overrides (769–1279) */
+  /* Tablet overrides (768–1279) */
   @media (max-width: 1279px) {
     .display-primary {
       font-size: 52px;
@@ -208,8 +208,8 @@
     }
   }
 
-  /* Mobile overrides (≤768) */
-  @media (max-width: 768px) {
+  /* Mobile overrides (<768) */
+  @media (max-width: 767px) {
     .display-primary {
       font-size: 40px;
       line-height: 48px;
