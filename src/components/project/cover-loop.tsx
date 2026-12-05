@@ -76,8 +76,10 @@ export function useCoverLoop(
     };
     // A callback also fires as a cover slides inside its tile and crosses the threshold; only entering or leaving the
     // view (or the slide becoming active or not) starts or stops the loop, so that never restarts a play.
+    // Until the loop is enabled an armed cover belongs to the arming effect above. WebKit notifies this observer as a cube
+    // face turns in and lands; disarming on that showed the complete frame until the loop began.
     const sync = () => {
-      if (!(enabled && inView) && el.dataset.coverArmed === "true") {
+      if (enabled && !inView && el.dataset.coverArmed === "true") {
         delete el.dataset.coverArmed;
         el.dataset.coverActive = "false";
       }
