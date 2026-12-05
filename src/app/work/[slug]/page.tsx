@@ -1,12 +1,11 @@
-import rehypeShiki from "@shikijs/rehype";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import remarkGfm from "remark-gfm";
 import { WestIcon } from "@/components/icons/material/west";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { mdxComponents } from "@/components/mdx/mdx-components";
+import { mdxOptions } from "@/components/mdx/mdx-options";
 import { Cover } from "@/components/project/cover";
 import { CoverLoop } from "@/components/project/cover-loop";
 import { HeroMetaOverlay } from "@/components/project/hero-meta-overlay";
@@ -141,25 +140,7 @@ export default async function ProjectPage({ params }: Props) {
                   <MDXRemote
                     source={project.body}
                     components={mdxComponents}
-                    options={{
-                      mdxOptions: {
-                        remarkPlugins: [remarkGfm],
-                        rehypePlugins: [
-                          [
-                            rehypeShiki,
-                            {
-                              themes: {
-                                light: "light-plus",
-                                dark: "dark-plus",
-                              },
-                              // No default color → Shiki emits only CSS vars (no inline
-                              // token colors), so the dark-theme swap needs no !important.
-                              defaultColor: false,
-                            },
-                          ],
-                        ],
-                      },
-                    }}
+                    options={{ mdxOptions }}
                   />
                 </div>
               </article>

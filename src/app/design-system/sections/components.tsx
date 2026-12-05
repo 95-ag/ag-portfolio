@@ -1,4 +1,3 @@
-import rehypeShiki from "@shikijs/rehype";
 import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
@@ -15,6 +14,7 @@ import { Figure } from "@/components/mdx/figure";
 import type { FigureWidth } from "@/components/mdx/figure-width";
 import { Highlight } from "@/components/mdx/highlight";
 import { mdxComponents } from "@/components/mdx/mdx-components";
+import { mdxOptions } from "@/components/mdx/mdx-options";
 import { ScreenCarousel, ScreenSlide } from "@/components/mdx/screen-carousel";
 import { Screen, ScreenFigure } from "@/components/mdx/screen-figure";
 import { Footer } from "@/components/shell/footer";
@@ -958,23 +958,7 @@ export function ComponentsSections() {
               <MDXRemote
                 source={SAMPLE_CODE_MDX}
                 components={mdxComponents}
-                options={{
-                  mdxOptions: {
-                    remarkPlugins: [remarkGfm],
-                    rehypePlugins: [
-                      [
-                        rehypeShiki,
-                        {
-                          themes: {
-                            light: "light-plus",
-                            dark: "dark-plus",
-                          },
-                          defaultColor: false,
-                        },
-                      ],
-                    ],
-                  },
-                }}
+                options={{ mdxOptions }}
               />
             </div>
           </Specimen>
