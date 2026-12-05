@@ -612,8 +612,8 @@ html[data-theme="dark"] [data-cover-dark="marker"] {
 }
 
 /* ScreenCarousel pages its screens only on a window wide and tall enough for its smallest frame.
-   677px = 200px reserved for caption, dots and nav + the 220px frame's height (220 × 1278 / 590), so it moves
-   with either value (DESIGN.md → Components → Document → Figures & Media → ScreenCarousel). */
+   677px = 200px reserved for caption, dots and nav + the frame's 477px floor height, so it moves with either value
+   and holds for any aspect (DESIGN.md → Components → Document → Figures & Media → ScreenCarousel). */
 @custom-variant carousel (@media (min-width: 64rem) and (min-height: 677px));
 
 /* Layout thresholds (DESIGN.md → YAML Registry → layout-thresholds). One-sided conditions, so custom variants

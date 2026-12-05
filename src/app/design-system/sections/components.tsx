@@ -702,17 +702,17 @@ export function ComponentsSections() {
             source="@/components/mdx/screen-carousel"
             description="App screens paired with the prose that explains them, one ScreenSlide per screen."
             points={[
-              "From lg on a window at least 677px tall it pages: the frame grows from 220px to 280px with the window height, with chevrons and position dots.",
+              "From lg on a window at least 677px tall it pages: the frame grows from 477px to 607px tall with the window height, its width set by the aspect, with chevrons and position dots.",
               "From lg on a shorter window the screens sit side by side; below lg they stack with the frame half the screen tall.",
               "Resize the window to see each.",
             ]}
             spec={
-              "<ScreenSlide image | video poster alt caption?>prose</ScreenSlide>"
+              '<ScreenCarousel label aspect="w/h"><ScreenSlide image | video poster alt caption?>prose</ScreenSlide></ScreenCarousel>'
             }
             headingLevel={4}
           >
             <div className="prose-content">
-              <ScreenCarousel label="Sample screens">
+              <ScreenCarousel label="Sample screens" aspect="590/1278">
                 <ScreenSlide
                   image="/design-system/samples/screen-1.svg"
                   alt="Neutral sample phone screen"
