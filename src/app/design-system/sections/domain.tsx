@@ -148,7 +148,7 @@ const demoContributors = [
   },
 ];
 
-// One project (this portfolio) shows every cover variety, so the gallery does not need a sample from each.
+// Two projects show every cover variety: this portfolio's live cover and the masked-autoencoders artefact.
 const COVER_KINDS = ["live", "artefact"] as const;
 const COVER_MODES = [
   ["filled", "filled", "filled"],
@@ -161,6 +161,7 @@ const COVER_VARIANTS = [
   ["hero", "w-full"],
 ] as const;
 
+// An artefact is a project's own output, so its rows use a project that has one.
 function coverDemo(
   kind: "live" | "artefact",
   light: "filled" | "marker",
@@ -168,6 +169,7 @@ function coverDemo(
 ): Project {
   return {
     ...demoProject,
+    slug: kind === "artefact" ? "masked-autoencoders" : demoProject.slug,
     frontmatter: { ...demoProject.frontmatter, cover: { kind, light, dark } },
   };
 }
@@ -207,7 +209,7 @@ export function DomainSections() {
           id="home-spotlight"
           name="Spotlight"
           source="@/components/home/spotlight"
-          description="The featured projects one at a time: a cover beside frameless text, the slides turning as a cube every 7s, the ‹ ⏸ › controls, one tab per project, an ink circle with an arrow on hover, and a link to the rest."
+          description="The featured projects one at a time: a cover beside frameless text, the slides turning as a cube every 7.7s, the ‹ ⏸ › controls, one tab per project, an ink circle with an arrow on hover, and a link to the rest."
           points={[
             "The whole slide shrinks to 0.97 on hover.",
             "At 860px and below it is one full screen (resize the window): the cover's ground behind the controls, the cover centred, the text anchored up from a full-width View project button, the dashes after Play / Pause.",
@@ -223,7 +225,7 @@ export function DomainSections() {
           id="home-spotlight-single"
           name="Spotlight (one project)"
           source="@/components/home/spotlight"
-          description="A single featured project: the stage renders one slide, and the arrows, controls and rotation do nothing."
+          description="A single featured project: one slide, with no controls or tabs and no rotation."
         >
           <Spotlight
             projects={getFeaturedProjects().slice(0, 1)}
@@ -332,7 +334,7 @@ export function DomainSections() {
           id="project-covers"
           name="Cover"
           source="@/components/project/cover"
-          description="A project's cover in the frame its surface asks for, in the filled or marker mode it declares for each theme: a filled cover's ground is the project's colour, a marker cover sits on surface-elevated with the colour as its marks. One project shows every variety: the live cover and the artefact, filled, marker, and filled in light with marker in dark (flip the theme to see it change)."
+          description="A project's cover in the frame its surface asks for, in the filled or marker mode it declares for each theme: a filled cover's ground is the project's colour, a marker cover sits on surface-elevated with the colour as its marks. The live cover (self-building-portfolio) and an artefact (masked-autoencoders), each filled, marker, and filled in light with marker in dark (flip the theme to see it change)."
         >
           <div className="grid grid-cols-1 gap-[var(--spacing-lg)] md:grid-cols-3">
             {COVER_KINDS.flatMap((kind) =>
@@ -381,7 +383,7 @@ export function DomainSections() {
           id="project-tech-stack"
           name="TechStack"
           source="@/components/project/tech-stack"
-          description="Definition list of the project's stack. Heading-less; the page owns the 'Tech Stack' heading (like Overview)."
+          description="Definition list of the project's stack; the page owns the 'Tech Stack' heading (like Overview)."
         >
           <div className="prose-content">
             <TechStack stack={demoProject.frontmatter.stack} />
@@ -426,12 +428,18 @@ export function DomainSections() {
           description="Page-bound compositions, not standalone components; listed, not previewed. See them on a project page."
         >
           <InlineList
-            items={[
-              "Project Detail layout",
-              "Prose (MDX deep-dive) layout",
-              "Editorial two-column layout",
-            ]}
+            items={["Project Detail layout", "Prose (MDX deep-dive) layout"]}
           />
+        </Specimen>
+
+        <Specimen
+          id="project-cover-slideshow"
+          name="Cover · slideshow"
+          description="A slideshow cover kind is planned; its design is not settled, so nothing renders yet."
+        >
+          <Card label="slideshow">
+            <span className="body-caption">Not yet designed</span>
+          </Card>
         </Specimen>
       </GallerySection>
 
@@ -451,7 +459,7 @@ export function DomainSections() {
             "An art tile carries the post's own cover (a project's stands in here) in the post's colour. With a pointer, hover or focus slides it down until the title and type are revealed.",
             "On a touch screen (no hover) the cover fills the tile and only the title lies over it.",
             "Posts with no cover of their own, and notes, take the dog-ear.",
-            "Hover steps the ground toward the group's ink in light.",
+            "Hover and focus step the ground 5% toward the group's ink in light, 5% toward ink in dark.",
             "Every index tile is square.",
           ]}
         >
@@ -483,7 +491,7 @@ export function DomainSections() {
           description="The post's type, its add-ons as markers, then the year, in Title Case."
           points={[
             "One line when it fits; when it would wrap the add-ons take a line above.",
-            "Its colours come from the context: the group's ink on a tile, the page colour on a post page.",
+            "It takes the post group's ink, on a tile and in a post's header.",
           ]}
         >
           <div className="flex flex-col gap-[var(--spacing-md)]">
@@ -607,13 +615,13 @@ export function DomainSections() {
         title="Domain · Credits"
         mapsTo="Domain Components → Credits"
         source="src/app/credits/page.tsx · src/lib/content/credits.ts · [inline]"
-        intro="The end credits at /credits, built inline from typed data: an opening line and a dedication each centred in 67% of the viewport, sections of role / name rows in two columns, and a frosted Play / Pause control that scrolls the page at 30px per second from the moment the page opens, while the reader's input always takes over."
+        intro="The end credits at /credits, built inline from typed data: an opening line, sections of role / name rows, a dedication, and a Play / Pause control (CreditsPlayer) that scrolls the page from the moment it opens. The reader's input always takes over, and under reduced motion there is no control."
       >
         <Specimen
           id="credits-rows"
           name="Credit rows"
           source="src/components/credits/credits.css"
-          description="One section of role / name rows (role right, name left; 14/20 up to 639px, 18/28 from 640px) and the names-only Inspired-by rows, centred and plain text."
+          description="One section of role / name rows and the names-only Inspired-by rows."
         >
           <InertDemo>
             <div className="credits-sections">
