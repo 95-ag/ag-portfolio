@@ -266,7 +266,7 @@ export function SelfBuildingPortfolioCover() {
                     textAnchor="middle"
                     style={
                       {
-                        fontFamily: "var(--font-jetbrains-mono)",
+                        fontFamily: "var(--font-jetbrains)",
                         fontSize: 16,
                       } as React.CSSProperties
                     }

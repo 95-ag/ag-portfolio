@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 // classes) and theme-independent; color is applied per use via the SVG `fill` attribute, never here.
 
 const COVER_MONO: CSSProperties = {
-  fontFamily: "var(--font-jetbrains-mono)",
+  fontFamily: "var(--font-jetbrains)",
   letterSpacing: "0.06em",
 };
 
