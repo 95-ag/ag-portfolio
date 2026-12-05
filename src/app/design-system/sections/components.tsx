@@ -3,6 +3,7 @@ import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { GitHubIcon } from "@/components/icons/brands/github";
+import { DownloadIcon } from "@/components/icons/material/download";
 import { EastIcon } from "@/components/icons/material/east";
 import { MailIcon } from "@/components/icons/material/mail";
 import { NorthEastIcon } from "@/components/icons/material/north-east";
@@ -44,12 +45,14 @@ import { InertDemo } from "../scaffold-kit/click-guards";
 
 // Rendered through the real MDX + Shiki pipeline (not hand-fed) so the highlighting matches a real
 // content code fence.
-const FIGURE_WIDTHS: { width: FigureWidth; px: number }[] = [
-  { width: "xs", px: 380 },
-  { width: "sm", px: 460 },
-  { width: "md", px: 560 },
-  { width: "lg", px: 640 },
-  { width: "xl", px: 720 },
+const FIGURE_WIDTHS: { width: FigureWidth; label: string }[] = [
+  { width: "default", label: "the column" },
+  { width: "xs", label: "380px" },
+  { width: "sm", label: "460px" },
+  { width: "md", label: "560px" },
+  { width: "lg", label: "640px" },
+  { width: "xl", label: "720px" },
+  { width: "wide", label: "960px" },
 ];
 
 const SAMPLE_SIDE_BY_SIDE_MDX = `<SideBySide>
@@ -306,7 +309,7 @@ export function ComponentsSections() {
             id="ui-link-pill"
             name="LinkPill"
             source="@/components/ui/links/link-pill"
-            description="Compact pill link; carries a leading kind icon, a trailing new-tab icon, both or neither. Used for external and social links."
+            description="Compact pill link; carries a leading kind icon, a trailing new-tab icon, both or neither. A download (the Resume) opens in a new tab with no new-tab icon."
             headingLevel={4}
           >
             <div className="flex flex-wrap gap-[var(--spacing-sm)]">
@@ -323,6 +326,13 @@ export function ComponentsSections() {
               <LinkPill href="#ui-link-pill">Bare link</LinkPill>
               <LinkPill href="#ui-link-pill" external>
                 Bare external
+              </LinkPill>
+              <LinkPill
+                href="#ui-link-pill"
+                icon={<DownloadIcon size={16} />}
+                newTab
+              >
+                Resume
               </LinkPill>
             </div>
           </Specimen>
@@ -406,10 +416,16 @@ export function ComponentsSections() {
             id="ui-heading"
             name="Heading"
             source="@/components/ui/display/heading"
-            description="Maps a heading level (h1–h6) to a semantic type token, keeping level (a11y) and visual style decoupled. Used by the page headers on home, about, work, and 404. The six type values are in Foundations → Typography; demoed at level 4 below."
+            description="Maps a heading level (h1–h6) to a semantic type token, keeping level (a11y) and visual style decoupled. All six type values, each at level 4; token values are in Foundations → Typography."
             headingLevel={4}
           >
             <div className="flex flex-col gap-[var(--spacing-md)]">
+              <Heading level={4} type="display-primary">
+                display-primary
+              </Heading>
+              <Heading level={4} type="display-title">
+                display-title
+              </Heading>
               <Heading level={4} type="heading-display">
                 heading-display
               </Heading>
@@ -418,6 +434,9 @@ export function ComponentsSections() {
               </Heading>
               <Heading level={4} type="heading-component">
                 heading-component
+              </Heading>
+              <Heading level={4} type="heading-narrative">
+                heading-narrative
               </Heading>
             </div>
           </Specimen>
@@ -441,7 +460,7 @@ export function ComponentsSections() {
             id="ui-copyable-code"
             name="CopyableCode"
             source="@/components/ui/display/copyable-code"
-            description="Inline code with a copy button; used for shell and install commands."
+            description="Interactive code chip that copies its value to the clipboard; the sunken surface and hairline read as a code chip that is also a control."
             headingLevel={4}
           >
             <CopyableCode
@@ -458,7 +477,7 @@ export function ComponentsSections() {
             points={[
               "Opens below the mark, or above it when there is no room below, aligned to its outer edge, and appears instantly.",
               "The panel is portaled, so it is never clipped by its container.",
-              "The trigger is a real button, or a link when it has an href: hover or focus reveals, click follows, and on touch the first tap reveals and the second follows (this page cancels link clicks, so the link specimen reveals only).",
+              "The trigger is a real button, or a link when it has an href: hover or focus reveals, click follows, and on touch the first tap reveals and the second follows.",
             ]}
             spec="surface-elevated · hairline · radius-xs · body-caption · z-popover (45) · 44×44 hit area"
             headingLevel={4}
@@ -522,7 +541,7 @@ export function ComponentsSections() {
               "Opens a modal over a surface backdrop with the caption beneath the image: a raster never renders larger than its natural size, while a vector diagram scales to fit.",
               "Traps focus, locks scroll, and closes on Esc, a backdrop click or the close button, returning focus to the trigger.",
               "The open transition is opacity-only and instant under reduced motion.",
-              "Figure, Diagram and DiagramPanel carry it; cards and heroes do not.",
+              "Figure, Diagram and DiagramPanel carry it; cards and heroes do not. A clip opening in it: ScreenFigure; a wide drawing: Diagram · wide drawing.",
             ]}
             spec="surface at 95% · 44×44 close button, 20px icon · z-lightbox (70) · opacity on duration-base"
             headingLevel={4}
@@ -552,7 +571,7 @@ export function ComponentsSections() {
             source="@/components/ui/display/related"
             description="Curated next reads at the end of a long-form page: up to 3 items mixing projects and posts, each a type label, title and one-line summary."
             points={[
-              "Renders its own H2 and nothing at all when given no items.",
+              "Renders its own H2.",
               "Stacked through tablet, three columns from lg.",
             ]}
             spec="mono-anchor H2 · full-width hairline above the list, and between stacked items below lg · title underlines on hover"
@@ -730,15 +749,10 @@ export function ComponentsSections() {
             source="@/components/mdx/screen-figure"
             description="One or two phone screens on a 16:10 box the width of the text column, each whole or cropped, or one clip filling the box."
             points={[
-              "crop whole shows the full screen, as tall as the box less its inset.",
-              "crop top runs a screen off the box's bottom edge; crop bottom runs it off the top.",
-              "A cropped screen opens whole in the Lightbox; focus scrolls a cropped screen to a part mid-screen.",
-              "A clip is baked by assets-source/screen-clips/bake.py into one 16:10 video per theme; the page shows the theme's render.",
-              "A recording already 16:10, such as a laptop window, takes crop fill: it fills the box edge to edge, with only a hairline-strong line at the edge.",
-              "A clip loops while half in view and pauses when it leaves; its pause button shows on hover, on focus and while paused.",
-              "A click opens the clip in the Lightbox, looping; a pause there holds in the figure. Under reduced motion it waits for play.",
-              "On an upright window the Lightbox shows the recording alone (screenVideo, screenPoster), baked once for both themes.",
-              "A pair can be one screen in an app's dark and light themes, dark on the left, shown in both site themes.",
+              "A recording already 16:10, such as a laptop window, takes crop fill: edge to edge, with only a hairline-strong line at the edge.",
+              "A clip loops while half in view and pauses when it leaves; its pause control shows on hover, on focus and while paused.",
+              "A click opens the clip in the Lightbox, looping; a pause there holds in the figure. Under reduced motion the poster waits for play.",
+              "On an upright window the Lightbox shows the recording alone, without the 16:10 box.",
             ]}
             spec={
               'Stills: <ScreenFigure crop="whole | top | bottom" caption?><Screen image aspect alt focus? /></ScreenFigure> · Clip: <ScreenFigure caption?><Screen video poster videoDark posterDark screenVideo? screenPoster? alt /></ScreenFigure>'
@@ -879,12 +893,12 @@ export function ComponentsSections() {
             spec="xs 380 · sm 460 · md 560 · lg 640 · xl 720 · wide 960"
             headingLevel={4}
           >
-            {FIGURE_WIDTHS.map(({ width, px }) => (
+            {FIGURE_WIDTHS.map(({ width, label }) => (
               <Diagram
                 key={width}
                 src="/design-system/samples/diagram.svg"
                 alt={`Neutral sample diagram at the ${width} width`}
-                caption={`width="${width}" · ${px}px`}
+                caption={`width="${width}" · ${label}`}
                 width={width}
               />
             ))}
