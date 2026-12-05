@@ -35,9 +35,16 @@ const fail = (slug, message) => {
   throw new Error(`cover-raster ${slug}: ${message}`);
 };
 
+// A published page or a draft; a draft renders only on a dev server, so --base must point at one.
 function frontmatter(slug) {
-  const file = path.join("content/projects", `${slug}.mdx`);
-  if (!fs.existsSync(file)) fail(slug, `no published page at ${file}`);
+  const found = [
+    path.join("content/projects", `${slug}.mdx`),
+    path.join("content/projects/_drafts", `${slug}.mdx`),
+  ].filter((candidate) => fs.existsSync(candidate));
+  if (found.length === 0)
+    fail(slug, `no page at content/projects or its _drafts for ${slug}`);
+  if (found.length > 1) fail(slug, `two pages: ${found.join(", ")}`);
+  const file = found[0];
   const match = fs.readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---/);
   if (!match) fail(slug, "no frontmatter");
   const fm = parse(match[1]);
@@ -46,10 +53,12 @@ function frontmatter(slug) {
       slug,
       `a raster is captured only for live or artefact covers, not ${fm.cover?.kind}`,
     );
+  // A first raster comes before its heroImage: the loader refuses a heroImage whose file does not exist yet, and the
+  // page must render to be captured. Only a heroImage pointing elsewhere is refused.
   const expected = `/projects/${slug}/cover.png`;
-  if (fm.heroImage !== expected)
+  if (fm.heroImage !== undefined && fm.heroImage !== expected)
     fail(slug, `heroImage is ${fm.heroImage}, expected ${expected}`);
-  return fm;
+  return { ...fm, expectedHeroImage: expected };
 }
 
 // Pins the hero cover to the top-left 1200×750 and hides the dev overlay; everything else stays as the page drew it.
@@ -255,6 +264,10 @@ try {
         .locator('.cover[data-variant="hero"]')
         .screenshot({ path: out, animations: "disabled" });
       console.log(`${slug}: ${out}`);
+      if (fm.heroImage === undefined)
+        console.log(
+          `${slug}: copy it to public${fm.expectedHeroImage}, then set heroImage: "${fm.expectedHeroImage}"`,
+        );
       await context.close();
     } catch (error) {
       failed++;
