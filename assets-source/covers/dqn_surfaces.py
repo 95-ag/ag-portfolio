@@ -219,12 +219,22 @@ head = f"""/* The lane-localization cover's cycle (DESIGN.md → Hero Cover → 
    onto each lane in turn and returns, on the cut all four arrive together — and the agent's note points at them. The complete frame
    holds, then the lanes and notes fade off the photo. Each timed element has its own keyframes per surface, so the
    component carries no timing. Declared exceptions to the duration scale: the cycles, their clears
-   ({H['C'] - H['CLEAR']:.2g}s and {K['C'] - K['CLEAR']:.2g}s), the camera's eased path and the beat timings below. */
+   ({H['C'] - H['CLEAR']:.2g}s and {K['C'] - K['CLEAR']:.2g}s), the camera's eased path and the beat timings below.
+
+   Declared custom values of this cover's own:
+   - The lanes keep the source figure's data colours: pure green (ground truth), pure blue (the detector) and pure
+     red (the agent).
+   - The notes are white over the photo's road, where neither --cover-focal passes: the slot ink reads at best 2.1:1
+     light and 2.65:1 dark against the photo, on each note's worst hero frame.
+   - The notes are Caveat 700 at 32px with 2.5px leaders, heavier than the shared annotation, so they hold against a
+     photograph.
+   - Contrast exception: the agent's note sits on the sunlit concrete, about 2.3:1 against the brightest pixel
+     behind it — the one cover note under 4.5:1, chosen over an outline, a shade under it, and keeping it in the
+     shadow. The other two notes pass. */
 
 .dqn {{
   --dqn-cycle: {H['C']:g}s;
-  /* Declared custom values (DESIGN.md → Artefact cover rules): the source figure's data colours, and the notes' ink over
-     the photo, where neither --cover-focal passes (the agent's note on the sunlit concrete is a declared exception). */
+  /* The declared custom values above: the source figure's data colours, and the notes' ink over the photo. */
   --dqn-truth: #00ff00;
   --dqn-detector: #0000ff;
   --dqn-agent: #ff0000;

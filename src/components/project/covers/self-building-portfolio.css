@@ -46,8 +46,8 @@
   opacity: 0;
 }
 
-/* On a filled ground the stage boxes take the chip tone, so they read as panels rather than holes in the ground
-   (DESIGN.md → Hero Cover → Live SVG cover rules). */
+/* Declared value of this cover's own: on a filled ground the stage boxes take the chip tone (--surface-tag), on a
+   marker ground they keep --surface, so they read as panels on a filled ground and not as heavy slabs on a marker one. */
 html:not([data-theme="dark"]) [data-cover-light="filled"] .sbp-box,
 html[data-theme="dark"] [data-cover-dark="filled"] .sbp-box {
   fill: var(--surface-tag);

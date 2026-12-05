@@ -34,7 +34,7 @@ G, B, R = lanes("GREEN_LANES"), lanes("BLUE_LANES"), lanes("RED_LANES")
 # n: (lines, widths at 32px bold, x, first baseline, lane, its line, height on the line, side of the line, start, end, arms)
 # Layout: every note below the car, the detector's bottom just above the white marking right of lane 2 (notes
 # y ≈ 600) and moved right to clear lane 2, which runs right as it comes down. The agent's note sits on the sunlit
-# concrete, under 4.5:1 — a declared exception (DESIGN.md → Artefact cover rules).
+# concrete, under 4.5:1 — a declared exception (the stylesheet header dqn_surfaces.py writes).
 NOTES = {
     0: (["the real lanes"], [153], 560, 478, G[2], "left", 465, 185, 222, 40, 34),
     1: (["lane detector", "90.0% acc"], [147, 116], 1020, 551, B[2], "right", 499, -25, 40, 44, 40),
