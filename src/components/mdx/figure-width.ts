@@ -10,3 +10,7 @@ export const figureWidthClass: Record<FigureWidth, string> = {
   xl: "w-full max-w-[720px]",
   wide: "w-full max-w-[960px]",
 };
+
+// Where a figure with a landscape drawing switches to it (DESIGN.md → Diagram → wideSrc): Tailwind's `md`, as the
+// `md:` classes beside it.
+export const WIDE_FIGURE_MEDIA = "(min-width: 768px)";

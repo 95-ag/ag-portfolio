@@ -7,6 +7,9 @@ export type TypeToken = {
   sample: string;
   /** Responsive font-size steps for tokens that resize across breakpoints. */
   responsive?: { tablet: number; mobile: number };
+  /** Per-tier line height, px; omit where the doc states none. */
+  tabletLh?: number;
+  mobileLh?: number;
 };
 
 export function TypeScaleList({ tokens }: { tokens: TypeToken[] }) {
@@ -24,8 +27,10 @@ export function TypeScaleList({ tokens }: { tokens: TypeToken[] }) {
             </span>
             {t.responsive && (
               <span className="body-caption">
-                ↘ desktop: {t.size}px → tablet: {t.responsive.tablet}px →
-                mobile: {t.responsive.mobile}px
+                ↘ desktop: {t.size}px → tablet: {t.responsive.tablet}px
+                {t.tabletLh != null && ` / lh ${t.tabletLh}`} → mobile:{" "}
+                {t.responsive.mobile}px
+                {t.mobileLh != null && ` / lh ${t.mobileLh}`}
               </span>
             )}
           </div>

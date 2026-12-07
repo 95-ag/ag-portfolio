@@ -5,16 +5,17 @@ summary: "Built a complete black-box model extraction pipeline that replicated a
 metaDescription: "A complete black-box model-extraction pipeline that cloned a ResNet-50 to ~80% accuracy with only 25k queries — up to 82.88% with richer API output."
 projectType: academic
 publishedAt: "2022-05-01"
+updatedAt: "2026-12-05"
 order: 40
 featured: true
-colour: 5
+colour: 6
 shortTitle: "Model Extraction"
 cover:
   kind: live
-  light: filled
-  dark: marker
+  light: marker
+  dark: filled
 heroImage: "/projects/model-extraction-attacks/cover.png"
-heroAlt: "Attacker-victim ML pipeline diagram showing query arrows flowing into an opaque victim model and a surrogate being trained on the labeled responses."
+heroAlt: "Queries flow into a victim API drawn as a neural network, out as pseudo labels, and into a smaller surrogate network; below the surrogate, a bar of the victim's answers has eight of its ten cells filled. Handwritten notes read: only 25K queries; entropy-ranked selection; surrogate matches ~80%."
 tags:
   - Adversarial Machine Learning
   - ML Security
@@ -52,6 +53,7 @@ overview:
 links:
   github: "https://github.com/95-ag/dl-model-extraction"
   report: "/projects/model-extraction-attacks/DL_Project.pdf"
+related: [masked-autoencoders, self-building-portfolio]
 logos:
   - src: "/projects/model-extraction-attacks/kth-logo.svg"
     alt: "KTH Royal Institute of Technology"

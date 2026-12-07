@@ -27,13 +27,10 @@
   pointer-events: none;
 }
 .type-label-name {
-  color: var(--ink-muted);
+  color: var(--g-ink, var(--ink-muted));
 }
 .type-label-addon {
   color: var(--g-ink, var(--accent));
-}
-html[data-theme="dark"] .type-label-name {
-  color: var(--g-ink, var(--ink-muted));
 }
 
 /* ───────── Tiles ───────── */
@@ -112,7 +109,7 @@ html[data-theme="dark"] .type-label-name {
 }
 .ptile:is(:hover, :focus-visible) {
   /* A more vivid hue: toward the group's ink in light, toward ink in dark. */
-  background: color-mix(in oklab, var(--ptile-ground), var(--g-ink) 10%);
+  background: color-mix(in oklab, var(--ptile-ground), var(--g-ink) 5%);
 }
 html[data-theme="dark"] .ptile:is(:hover, :focus-visible) {
   background: color-mix(in oklab, var(--ptile-ground), var(--ink) 5%);
@@ -320,6 +317,19 @@ html .ptile .ptile-art-over[data-colour] {
 }
 .cover[data-variant="rail"] {
   aspect-ratio: 4 / 3;
+}
+.post-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--spacing-sm);
+  color: var(--ink-muted);
+}
+.post-facts > * {
+  white-space: nowrap;
+}
+.post-facts-tag {
+  color: var(--accent);
 }
 @media (min-width: 1200px) {
   .post-rail {

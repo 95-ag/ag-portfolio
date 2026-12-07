@@ -129,13 +129,13 @@
 
   /* Post hues — one per type group (Foundations → Colors → Post Hues) */
   --post-short-ink: #98504a;
-  --post-short-tint: #fef1ef;
+  --post-short-tint: #ffeae7;
   --post-howto-ink: #355e58;
-  --post-howto-tint: #ebf8f5;
+  --post-howto-tint: #dff6f1;
   --post-long-ink: #203760;
-  --post-long-tint: #eff5fe;
-  --post-critique-ink: #5260ab;
-  --post-critique-tint: #f1f4fe;
+  --post-long-tint: #e6f1ff;
+  --post-critique-ink: #6d5f85;
+  --post-critique-tint: #f3edff;
 }
 
 [data-theme="dark"] {
@@ -206,21 +206,21 @@
   --project-5-cover-muted: #08060c;
   --project-5-cover-marks: #180030;
 
-  --project-6-ink: #6ca5e0;
-  --project-6-cover: #3b72aa;
-  --project-6-cover-chip: #2c639a;
-  --project-6-cover-rule: #5f96d1;
-  --project-6-cover-text: #ffffff;
-  --project-6-cover-muted: #f5f8fb;
-  --project-6-cover-marks: #eff6ff;
+  --project-6-ink: #7dab95;
+  --project-6-cover: #154230;
+  --project-6-cover-chip: #053524;
+  --project-6-cover-rule: #376350;
+  --project-6-cover-text: #eef8f3;
+  --project-6-cover-muted: #93ab9f;
+  --project-6-cover-marks: #4bb88c;
 
-  --project-7-ink: #7dab95;
-  --project-7-cover: #154230;
-  --project-7-cover-chip: #053524;
-  --project-7-cover-rule: #376350;
-  --project-7-cover-text: #eef8f3;
-  --project-7-cover-muted: #93ab9f;
-  --project-7-cover-marks: #4bb88c;
+  --project-7-ink: #6ca5e0;
+  --project-7-cover: #3b72aa;
+  --project-7-cover-chip: #2c639a;
+  --project-7-cover-rule: #5f96d1;
+  --project-7-cover-text: #ffffff;
+  --project-7-cover-muted: #f5f8fb;
+  --project-7-cover-marks: #eff6ff;
 
   --project-8-ink: #ffa586;
   --project-8-cover: #ffa586;
@@ -264,9 +264,9 @@
 
   /* Post hues — every dark tile sits on the one dark tile ground, so only the ink differs */
   --post-short-ink: #d58a88;
-  --post-howto-ink: #ffa586;
-  --post-long-ink: #7dab95;
-  --post-critique-ink: #6ca5e0;
+  --post-howto-ink: #7dab95;
+  --post-long-ink: #6ca5e0;
+  --post-critique-ink: #a797c6;
 }
 
 /* ─────────────────────────────────────────────
@@ -522,6 +522,9 @@ html[data-theme="dark"] [data-cover-dark="filled"] {
   --ink: var(--c-cover-text);
   --ink-muted: var(--c-cover-muted);
   --accent: var(--c-cover-marks);
+  /* The focal mark and the notes keep the project's hue on filled; a cover whose notes cannot hold contrast in it
+     falls back to the neutral cover-text in its own stylesheet. */
+  --cover-focal: var(--c-cover-marks);
   --cover-ground: var(--c-cover);
   background-color: var(--c-cover);
 }
@@ -529,6 +532,7 @@ html[data-theme="dark"] [data-cover-dark="filled"] {
 html:not([data-theme="dark"]) [data-cover-light="marker"],
 html[data-theme="dark"] [data-cover-dark="marker"] {
   --accent: var(--c-ink);
+  --cover-focal: var(--c-ink);
   --cover-ground: var(--surface-elevated);
   background-color: var(--surface-elevated);
 }
@@ -608,8 +612,8 @@ html[data-theme="dark"] [data-cover-dark="marker"] {
 }
 
 /* ScreenCarousel pages its screens only on a window wide and tall enough for its smallest frame.
-   677px = 200px reserved for caption, dots and nav + the 220px frame's height (220 × 1278 / 590), so it moves
-   with either value (DESIGN.md → Components → Document → Figures & Media → ScreenCarousel). */
+   677px = 200px reserved for caption, dots and nav + the frame's 477px floor height, so it moves with either value
+   and holds for any aspect (DESIGN.md → Components → Document → Figures & Media → ScreenCarousel). */
 @custom-variant carousel (@media (min-width: 64rem) and (min-height: 677px));
 
 /* Layout thresholds (DESIGN.md → YAML Registry → layout-thresholds). One-sided conditions, so custom variants

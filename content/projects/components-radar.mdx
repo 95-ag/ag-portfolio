@@ -1,0 +1,205 @@
+---
+title: "Components Radar: One Catalog from 17 Retailers"
+subtitle: "Building the data foundation for Components101's price-comparison engine — solo, April to August 2026"
+summary: "Seventeen Indian retailers describe the same part seventeen ways. Building the data foundation that makes their prices comparable: 184,801 listings, one catalog, a live search beta."
+metaDescription: "Freelance case study: building the data foundation for an electronics price-comparison engine — 17 retailers, 184,801 listings, a live search beta."
+projectType: freelance
+publishedAt: "2026-08-04"
+order: 20
+featured: true
+colour: 10
+shortTitle: "Components Radar"
+cover:
+  kind: artefact
+  light: filled
+  dark: marker
+heroImage: "/projects/components-radar/cover.png"
+heroAlt: "A rebuilt product search results page for the transistor BC547, its real listings from different shops grouped as the matching engine groups them under two headings, BC547 with four listings and BC547B with three. Handwritten notes read: sorted by part number; each shop names it its own way; the B makes it another part."
+links:
+  beta: "https://components101.com/components-radar/"
+related: [self-building-portfolio]
+tags: [Entity Resolution, Data Engineering, Web Scraping, Hybrid Search, PostgreSQL, LLM Applications]
+stack:
+  languages: [Python, SQL]
+  frameworks: [FastAPI]
+  libraries: [httpx, BeautifulSoup, SQLAlchemy, Pydantic, NumPy]
+  tools: [PostgreSQL, pgmq, Docker, Dokploy, Alembic, pytest, Playwright]
+overview:
+  problem: |
+    Buyers of electronic components in India ask one question constantly: who stocks
+    this part, and what does it cost? The answer sits on 17 retailers' storefronts, which
+    describe the same part in seventeen different ways, price it per piece or per pack
+    without saying which, and in some cases resist automated collection outright.
+  built: |
+    A scraping fleet covering all 17 retailers, a pipeline that turns raw listings into
+    comparable records, a matching engine that decides which listings are the same
+    physical part, and the search prototype Components101 deployed as its public beta.
+    Designed and built solo between April and August 2026, and delivered with a
+    full-codebase review and a code walkthrough for the client's incoming backend
+    engineer.
+  results:
+    - "A public beta live: a buyer searches for a part and compares what retailers charge for it, with the matching engine that merges their listings delivered and in the client's testing"
+    - "All 17 retailers running end to end; the first full fleet run captured 184,801 raw product listings, backed by 397 tests"
+    - "A five-pass review validated against live runs on all 17 stores, its defects fixed under regression tests, and an 1,800-line walkthrough for the client's incoming backend engineer"
+  transferableSkills:
+    - Designing a staged data pipeline that one engineer can build, run, and hand over
+    - Ingesting data at scale from storefronts on many different platforms, bot-protected ones included
+    - Changing course on measured evidence instead of defending the original plan
+    - Handing a system over with documentation written for the engineer who inherits it
+---
+
+## Detailed Problem
+
+Seventeen Indian retailers sell the same transistor. One lists it as `BC547`, another as `BC547 Transistor (Pack of 5)`, a third as `BC547 Transistor – NPN – TO-92 – CDIL`. Each quotes a price per piece, per pack or per reel without saying which, so none of the three prices can be compared to another. Multiply that across 184,801 listings and nobody can tell a buyer what a transistor costs.
+
+Components101, an Indian electronics-components publisher, commissioned Components Radar to answer one question across all of those shops at once: who has this part, and what does it cost? The brief was to get it built and running — to take it from nothing to a working system, then hand it over in a state the client's engineers could carry forward.
+
+Before anything can be compared, the system has to decide which listings are the same thing. That is **entity resolution**: grouping records that describe one real-world object, scattered across sources that never agreed how to describe it. Here it is not a side task but the whole product — without it there is no "this part" to show prices for, only seventeen piles of text. It also punishes carelessness. Merge two different parts into one entry and a shopper sees the wrong price for one of them.
+
+Reaching the listings is a problem of its own. The 17 storefronts run on different platforms, several expose no usable data interface, and some actively resist automated collection.
+
+One engineer covered every discipline the product touched: scraping, data modeling, part matching, search, the job runtime that keeps it moving, and the tests. April to August 2026.
+
+**Where it stands.** Collection runs against all 17 retailers, and Components101's public beta is live — a visitor can search for a part and see what the shops are charging. What the beta does not yet do is merge the shops' entries into one row per part, so the same transistor can still appear several times. The matching engine that does that merging was built and delivered, and Components101 is testing it internally before putting it in front of the public. The figures on this page describe the system as handed over; it has continued under a different team since. The cover shows real listings grouped as the matching engine groups them — a rebuild of the beta's results page, since the live beta does not group yet.
+
+## Approach
+
+The system is built as four stages, each with one job: get the listings in, clean them up, work out which ones describe the same part, then make them searchable.
+
+1. **Collect.** Scrape every listing raw and lose nothing early.
+2. **Normalize.** Extract part number, manufacturer, category, and specs, and compute a per-unit price so a pack of five compares fairly with a single piece.
+3. **Resolve.** Create one canonical record per physical component, keyed on manufacturer part number, so every listing of a part lands on the same entry.
+4. **Serve.** Answer searches by matching both a query's wording and its meaning.
+
+Splitting it that way is what makes the matching stage safe. Every listing is stored exactly as collected, so how a part number is read can change without re-scraping 17 stores; and because resolution is its own stage rather than something each scraper decides, the identity rules live in one place where they can be made strict.
+
+Strict is the right setting, because the two kinds of mistake cost very different amounts. A false merge puts a wrong price on a real part. A duplicate row costs a shopper a second glance. So the design never guesses at identity: where it cannot be certain, it escalates — and where it still cannot be certain, it hands the pair to a person rather than deciding quietly.
+
+<Diagram
+  src="/projects/components-radar/system-map.svg"
+  alt="Seventeen retailer storefronts feed three shared scraper transports covering twelve stores and five bespoke paths, which land 184,801 raw listings in one Postgres database; normalize, resolve and serve follow in turn. Drawn apart below them, the public beta runs on the search prototype over a merged export of 132,884 classified products."
+  caption="The four stages as built. Listings are kept exactly as collected, so how a part number is read can change without re-scraping; the public beta, drawn apart, runs on the search prototype over a merged export of the catalog."
+  aspect="376/552"
+  width="xs"
+  wideSrc="/projects/components-radar/system-map-wide.svg"
+  wideAspect="894/256"
+/>
+
+## Architecture
+
+**Collection: three shared transports, five bespoke paths.** Seventeen stores did not mean seventeen scrapers. Most storefronts run on a handful of e-commerce platforms, and each platform has one way in that works for every shop using it, so twelve of the 17 are covered by three reusable paths.
+
+| Scraper path | Stores | Platforms |
+|---|---|---|
+| Shopify collection JSON | 6 | Shopify |
+| WooCommerce Store API | 3 | WooCommerce |
+| Sitemap plus JSON-LD (structured data in each product page) | 3 | No usable API: two WooCommerce, one CS-Cart |
+| Bespoke, one path each | 5 | BigCommerce; a Cloudflare-protected store driven through a browser; plain HTML; OpenCart; hand-written PHP |
+
+Every store implements the same two methods, `discover()` to find what to crawl and `process()` to handle each item. Throttling, raw-snapshot saving, error logging, and run accounting come with the shared base, so onboarding a retailer comes down to those two methods and a parser. The abstraction paid for itself on the second batch: when ten of the 17 were added at once, a probe of each store's homepage, platform-specific API addresses, and telltale HTML patterns sorted eight of the ten onto existing shared paths. Only two needed new code.
+
+**Storage and queueing: one database.** Scraping 17 stores means thousands of small jobs, and something has to track which ones are done. That tracker normally arrives as a second piece of infrastructure to run, pay for, and keep in step with the database. Here it lives inside the database itself, one queue per store. A job leaves the queue only once the rows it produced are written, so a crash in between hands the job out again rather than losing it, and a uniqueness check stores the repeated listing only once — and there is one service to operate rather than three. The database is a custom Postgres image carrying the queue extension and a vector-similarity base; its connection ceiling is raised from the stock 100 to 150, and no higher, because a fleet of many small processes needs the headroom while the deployed container is capped at 2GB of memory.
+
+**Matching: the strictest test first, then widening.** Identity is keyed on the manufacturer's own part number, matched exactly. What that does not settle goes to a similarity check on meaning rather than spelling, compared only against listings in the same category from the same manufacturer — comparing every listing against every other would mean roughly seventeen billion comparisons. Pairs the similarity check leaves uncertain go to an AI judgment call, and only what that still cannot settle reaches a review queue built for human operators. It is an escalation ladder rather than a scoring function: each rung is a decision, not a contribution to a total.
+
+<Diagram
+  src="/projects/components-radar/matching-ladder.svg"
+  alt="A ladder of four rungs, strictest first: the exact manufacturer part number; similarity on meaning, compared only within the same category and manufacturer; an AI judgment call on the pairs similarity leaves uncertain; and a human review queue for what the AI cannot settle. Each rung either decides a pair, as one record or kept apart, or passes it down to the next."
+  caption="Each rung either decides a pair or passes it down: a decision at every step, not a score summed across them. The AI sees only what similarity leaves uncertain, and people only what the AI cannot settle."
+  aspect="436/316"
+  width="sm"
+/>
+
+The strictness is deliberate. `BC547`, `BC547A`, and `BC547B` are three different gain bins (grades of the same transistor) and stay three records. Parts that merely do the same job are never grouped — `BC547` and `2N2222` stay apart. Only known clone pairs, such as `SS8050` and `8050` or `LM7805` and `L7805`, are matched, through an alias list that names each pair explicitly rather than inferring it.
+
+**Search: keyword and meaning, fused.** The search layer indexes the classified catalog with a full-text keyword index, matches each query both on wording and on meaning, fuses the two result lists into one ranking, and then adjusts for product category. An AI step reads the query's intent before any of that runs, and which model does that reading turned out to matter: a cheaper, smaller one, Gemini 2.5 Flash-Lite, dropped qualifying words — "lipo battery" read as "battery" — which surfaced finished charger boards instead of the bare chip, so the fuller Gemini 2.5 Flash stayed.
+
+## Workflow
+
+A run has to be safe to start, safe to interrupt, and honest about what it captured. Operating a 17-store fleet solo makes those three properties worth more than throughput, so the run lifecycle is where a disproportionate amount of the engineering went.
+
+<Diagram
+  src="/projects/components-radar/run-lifecycle.svg" motionSrc="/projects/components-radar/run-lifecycle.motion.svg"
+  alt="One collection run. On the left the master starts safely, discovers work into the store's queue, waits for the queue to drain, and closes the run with its outcome recomputed in SQL. On the right, two always-running workers share out the queue's messages; a failed message goes to Retry and back to the queue, and after four tries it is set aside in a dead-letter queue."
+  caption="One run, start to finish: the master opens and closes it, while workers that stay up between runs share out the store's queue."
+  aspect="484/280"
+  width="xl"
+/>
+
+**Starting a run** begins with a lock file created atomically by the operating system, so a second collection of the same store cannot start on that machine; across machines, the database allows only one running collection per store. A pre-flight check refuses to start at all if a previous run is still marked running or the queue still holds messages from one, and it names the exact command that clears the condition instead of leaving the operator to work it out. Fleet-wide, each process waits a random interval of up to two minutes before opening its first connections, so a dozen starting together do not hit the database in the same instant.
+
+**Doing the work** splits master from worker. The master discovers what to crawl and feeds it into the store's queue, reporting a heartbeat as it goes. Workers run continuously rather than being started per run, and attach themselves to whichever collection is live within a few seconds. They compete for queue messages through a database-level claim that hands each message to one worker at a time, so adding a worker adds throughput rather than two workers taking the same job. A message whose handling fails is re-delivered after a timeout, backing off 90, 150, then 240 seconds, and after four attempts it is set aside in a dead-letter queue rather than crash-looping the worker that cannot handle it. Long-lived sessions are pinged and recycled, because an idle master or worker otherwise dies on its next query, when a firewall has silently dropped the connection underneath it.
+
+**Finishing honestly** is the part most likely to lie if it is built casually. The master watches the queue and calls it drained only after three consecutive polls return zero, about fifteen seconds. The run's outcome is then recomputed in SQL from the stored snapshots and errors, never read from counters kept in the processing loop, which race. What counts as a failure is defined narrowly: a store's own dead link is recorded as not found, not as a loss, and a transient error that retried and recovered does not make a run partial — only non-recoverable losses do. The lock is released at the end, with a process-exit handler as a backstop.
+
+## Engineering Decisions
+
+Four decisions shaped the system. Three of them were changed by measurement after the fact — the measurement is under each one below.
+
+| Decision | Alternative rejected | Payoff |
+|---|---|---|
+| Identity keyed on the exact manufacturer part number | Fuzzy matching, or grouping parts that do the same job | Ambiguity ends as separate records, never as a wrong merge |
+| Where each store runs, decided per store by a real run | Trusting the platform fingerprint and an early reachability probe | Three stores written off as unreachable turned out to run fine |
+| Category as a bounded multiplier in ranking | An additive category bonus | Classification can lift a good match but never bury one |
+| A disposable prototype to settle the search design | Building production search on an unvalidated ranking design | The ranking defect surfaced where it was cheap to fix |
+
+### Strict part numbers, and a queue for the rest
+
+Keying identity on the manufacturer part number is only as good as the data carries it. Measured across the 184,801 listings, 67,128 rows (36.3%) carry no part number at all. Where a part number exists it can still hide several products: `BMP585` resolves to four physically different ones, among them the bare chip and two breakout boards priced at roughly twice and four times as much. Variant suffixes pull the other way: `ESP32-WROOM-32D` and `-32E` are different parts, so a suffix is identity, not noise.
+
+So the rule stayed strict and the merging was deferred rather than forced. Listings with no part number get an identifier assigned by a person, which then behaves exactly like a real one. That converts an unsolvable matching problem into a reviewable one: a queue of known size, worked by people, instead of an algorithm quietly guessing at a third of the catalog.
+
+### One address's reputation was mistaken for three protected stores
+
+Three stores had been written off as reachable only from a home internet connection, never from a rented server. That conclusion rested on tests from a single server address. The first full run put all three on a server host anyway, and all three worked: the original test had measured that one address's bad reputation, not anything about the stores. It cut the other way too — a store with no history of blocking anyone refused the server entirely, and one store turned out to be running a different platform than it appeared to. Which stores go where was inverted, and the original write-up was corrected in place with the evidence that contradicted it, rather than quietly edited.
+
+### A category bonus buried good matches
+
+Category classification first entered search ranking as an additive bonus. The bonus was large relative to the term reflecting where retrieval had placed a result, so one wrong label buried good matches. Two strong matches for a module query, ranked fifth and fourteenth by combined keyword and vector retrieval, fell to 496th and 1,548th once category was applied.
+
+<Diagram
+  src="/projects/components-radar/rank-drop.svg"
+  alt="Ranks on a log scale, first at the top. Two strong matches retrieved 5th and 14th of 1,500 by fused keyword and vector search fall to 496th and 1,548th of 2,732 once the additive category bonus is applied."
+  caption="Under the additive bonus, one wrong category label outweighed where retrieval had placed a match. The bounded multiplicative boost that replaced it can lift a good match but never bury one."
+  aspect="424/418"
+  width="sm"
+/>
+
+The bonus was replaced with a bounded multiplicative boost: category can lift an already-good match, but it can no longer bury a well-retrieved one that was misclassified. The bounded form is what the beta runs.
+
+### A cheap prototype settled the search design
+
+Search was the one stage where the right approach was genuinely uncertain, and the wrong answer would have been expensive to unpick later. So rather than build it properly and hope, a deliberately disposable version came first — cheap enough to throw away, real enough to answer the question. It indexed 132,884 already-classified products from a merged export of the catalog as it stood then, matched each query both on wording and on meaning, and used an AI step to read the query's intent before searching. It found the right parts, which was the answer the real build needed. It also surfaced the ranking defect above, at the stage where fixing it cost an afternoon.
+
+It worked well enough that Components101 chose to put it in front of users as the public beta rather than wait. That was their call and a reasonable one — but it does mean the live beta is still the prototype, not the production design it was built to validate.
+
+<ScreenFigure caption="The live public beta, recorded in December 2026: a search for BC547 returns each shop's listing as its own row. Components101 has extended the site since handover.">
+  <Screen
+    video="/projects/components-radar/beta-search-light.mp4"
+    poster="/projects/components-radar/beta-search-light.webp"
+    videoDark="/projects/components-radar/beta-search-dark.mp4"
+    posterDark="/projects/components-radar/beta-search-dark.webp"
+    alt="Screen recording of the Components Radar public beta: BC547 is typed into the search box, and the results arrive as separate rows from QuartzComponents, Robu.in and Fabtolab, each with its own price and stock."
+  />
+</ScreenFigure>
+
+## Outcomes
+
+Components101 ended the engagement with four things: a running collection fleet, a delivered matching engine, a live public beta, and a handover package — a full-codebase review with its fixes, plus a walkthrough written for the engineer taking over.
+
+- **A fleet that runs.** All 17 retailers live end to end; the first full run captured 184,801 raw listings, with 397 tests behind the code.
+- **A matching engine, delivered.** Built and handed over; Components101 is testing it internally ahead of its public launch.
+- **A live public beta.** Running on the search prototype, comparing prices across retailers, and extended by Components101 since.
+- **A handover.** An 1,800-line code walkthrough written for the Go backend engineer Components101 was bringing on: a Python orientation at the front and, at the back, the runtime behaviors that tend to surprise someone arriving from Go.
+
+### Live runs found what the test suite could not
+
+Those 397 tests check logic against sample data, never a real database or a live site — which is fast and reliable, and also means a whole class of problem is invisible to them. A review pass over the full codebase, with every finding checked against live runs on all 17 stores, caught what they structurally could not: among them flaws in how duplicates were checked, how finished runs were closed out, how a malformed queue message was handled, and how pagination decided a store was fully read. All were fixed with regression tests (tests that keep a fixed bug fixed). A green test run would have hidden every one of them.
+
+The review also measured how politely the fleet treats the stores it reads. Four stores had no politeness delay on the product path, and the one that publishes a `Crawl-delay` of five seconds was being fetched a second apart. All four now pause between fetches, and that store honors the full five seconds.
+
+## Limitations
+
+- **The beta still shows one row per shop, not one per part.** The matching engine that fixes this is built and in Components101's internal testing, but until it is switched on a search returns each shop's listing separately. The database already ships with the similarity feature the engine needs, not yet enabled.
+- **One store can only be read from a home connection.** All 17 run, but that one needs that path, which is an operational dependency rather than a solved problem. The fallback that would remove it is built and wired up but has never been switched on, so it is untested.
+- **Onboarding a new retailer is cheap; the first one of a new kind is not.** Eight of the last ten stores needed no new code. A storefront on a platform the fleet has not met before still needs its own path written.

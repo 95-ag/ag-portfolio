@@ -7,6 +7,7 @@ import { DiagramPanel, DiagramRow } from "@/components/mdx/diagram-row";
 import { Figure } from "@/components/mdx/figure";
 import { Highlight } from "@/components/mdx/highlight";
 import { ScreenCarousel, ScreenSlide } from "@/components/mdx/screen-carousel";
+import { Screen, ScreenFigure } from "@/components/mdx/screen-figure";
 import { SideBySide } from "@/components/mdx/side-by-side";
 
 export const mdxComponents: MDXComponents = {
@@ -14,6 +15,8 @@ export const mdxComponents: MDXComponents = {
   Clip,
   ScreenCarousel,
   ScreenSlide,
+  ScreenFigure,
+  Screen,
   Diagram,
   DiagramRow,
   DiagramPanel,

@@ -5,16 +5,17 @@ summary: "The agent system behind this site, built to an AI engineer's no-slop b
 metaDescription: "The agent system behind this site, built to a no-slop bar: every project deep-dive grounded in its real repo and cohesive with the design system."
 projectType: personal
 publishedAt: "2026-06-19"
+updatedAt: "2026-12-07"
 order: 30
 featured: true
-colour: 2
+colour: 5
 shortTitle: "Portfolio Agent"
 cover:
   kind: live
-  light: marker
+  light: filled
   dark: marker
 heroImage: "/projects/self-building-portfolio/cover.png"
-heroAlt: "Three source nodes — REPO, REPORT, SOURCES — fan into a four-stage pipeline (Content → Assets → Cover → Review), each stage a page gaining an element, held between two rails labeled DOCS · RULES · GATES, with accent gate checkmarks between stages and a finished page as output. Handwritten notes read: no source, no claim; the agent drafts, the human decides; two cold reviewers, no shared notes; reusable — not a one-off."
+heroAlt: "Three source boxes — repo, report, sources — feed a pipeline of four pages, Content, Assets, Cover and Review, under a bracket labelled DOCS · RULES · GATES, with a check mark at each gate between stages and a finished page as the output. Handwritten notes read: no source, no claim; the agent drafts, the human decides; two cold reviewers, no shared notes; reusable — not a one-off."
 tags:
   - AI Engineering
   - Agent Orchestration
@@ -42,7 +43,7 @@ overview:
   results:
     - "100 desktop Lighthouse performance score — fully static, prerendered output"
     - "WCAG AA contrast in both light and dark themes, enforced at the design-token level"
-    - "Diagrams and covers regenerate from tracked sources and the site's tokens, reproducible and theme-adaptive, not baked one-offs"
+    - "Diagrams and covers regenerate from tracked sources, framed in the site's tokens, reproducible and theme-adaptive, not baked one-offs"
   learnings:
     - "Orchestrating coding agents to ship production work without AI slop"
     - "Designing spec-as-contract systems that keep agent output grounded and cohesive"
@@ -51,6 +52,7 @@ overview:
 links:
   github: "https://github.com/95-ag/ag-portfolio"
   demo: "https://aishwaryaganesan.vercel.app"
+related: [model-extraction-attacks, components-radar]
 ---
 
 ## Detailed Problem
@@ -77,7 +79,7 @@ The hard part is not getting an agent to generate text. It is keeping a few hund
 
 The organizing idea is that the agent is fast but unanchored, and the specification is what anchors it. You don't prompt your way to consistency; you write down what to build, how it must be built, and the capabilities to build it with, and let the agent execute against that contract.
 
-Each capability targets a job that is necessary but that nobody wants to do by hand for every project. A rigorous write-up needs structure, hard facts, and a consistent voice, so the human sets the narrative and style, and the agent drafts it from the actual repository and report, inventing nothing. Diagrams make a project faster to understand, so they are generated, not hand-drawn. Every project needs a clean, cohesive cover, so it is composed from the site's own design tokens rather than commissioned or, worse, image-generated into something that never quite fits.
+Each capability targets a job that is necessary but that nobody wants to do by hand for every project. A rigorous write-up needs structure, hard facts, and a consistent voice, so the human sets the narrative and style, and the agent drafts it from the actual repository and report, inventing nothing. Diagrams make a project faster to understand, so they are generated, not hand-drawn. Every project needs a clean, cohesive cover, so it is built from the project's own output or the site's design tokens rather than commissioned or, worse, image-generated into something that never quite fits.
 
 The system is deliberately not autonomous: direction, style, and the bar for good enough stay with the engineer, and the agent works inside them. That is not a constraint waiting to be removed; it is the design. The agent is one tool in a system of judgment, and the judgment is the part that doesn't get delegated.
 
@@ -91,9 +93,9 @@ The contract is a layered set of files the agent reads before it acts, and the w
 
 - **Documentation** is the specification: product intent, the content schema, and the design system. The design system is load-bearing, not decorative: every color is a role-based token (`surface`, `ink-muted`, a single `accent`), defined once per theme, so a redesign is a change in one place instead of a sweep through components.
 - **Rules** constrain how the agent works: engineering and git discipline, accessibility and design-system constraints, and the verification required before anything is called done. They are tiered (stack-agnostic, then web, framework, and this project) so the agent loads only what is relevant to the file it is touching.
-- **Skills** are the repeatable capabilities, each self-contained: `project-content-extraction`, `project-assets-generation`, `project-cover-generation`, `project-review`, all kept in [claude-field-kit](https://github.com/95-ag/claude-field-kit).
+- **Skills** are the repeatable capabilities, written as Claude Code skills, each self-contained: `project-content-extraction`, `project-assets-generation`, `project-cover-generation`, `project-review`, all kept in [claude-field-kit](https://github.com/95-ag/claude-field-kit).
 - **Pipelines** compose skills into a fixed order for a unit of work.
-- **Gates** decide what passes: plan approval, build-time validation, automated checks, and human sign-off.
+- **Gates** decide what passes: plan approval and human sign-off, made by the engineer; build-time validation, where Zod schemas fail the build on invalid frontmatter; and automated checks, such as Claude Code hooks that run on the agent's own edits.
 
 <Diagram
   src="/projects/self-building-portfolio/architecture.svg"
@@ -119,11 +121,11 @@ Architecture is the structure; the workflow is how a project page actually gets 
 
 **Content:** `project-content-extraction` reads the real repository and any report and drafts the deep-dive. The engineer sets the narrative direction and the writing style; the agent produces the structured prose and fills the schema; nothing absent from the source reaches the page. How much steering this takes varies, from roughly one to three hours of direction per project. This one needed more than most: no existing report to work from, and a specific voice to hit.
 
-**Assets:** `project-assets-generation` works out how each part of the write-up is best represented — promoted to a table or callout in the prose, or generated as a diagram or chart — then builds each visual from a tracked Python source against a shared theme. The production SVG is a build output, never hand-edited; it carries a `prefers-color-scheme` block so it adapts to dark mode natively, and because it is script-reproducible it survives a palette change.
+**Assets:** `project-assets-generation` works out how each part of the write-up is best represented — promoted to a table or callout in the prose, or generated as a diagram or chart — then builds each diagram and chart from a tracked Python source against a shared theme. The production SVG is a build output, never hand-edited; it carries a `prefers-color-scheme` block so it adapts to dark mode natively, and because it is script-reproducible it survives a palette change.
 
-**Cover:** `project-cover-generation` builds the hero as a live component whose colors are all design tokens, which makes it theme-adaptive, deterministic, and grounded enough that the project's core tension is legible from the cover alone. Composing from tokens rather than generating an image is what keeps every cover cohesive and redesign-proof.
+**Cover:** `project-cover-generation` builds the hero from the project's own output where one exists (a figure, a frame, a product screen) and as a live component drawn in design tokens where none does; either way its ground and handwritten notes are tokens. That makes it theme-adaptive, deterministic, and grounded enough that the project's core tension is legible from the cover alone. Building from real output and tokens rather than generating an image is what keeps every cover cohesive and redesign-proof.
 
-**Review:** `project-review` runs two cold passes as independent agents that never see each other's notes: a non-technical recruiter and a metric-tracing senior engineer, both judging the rendered page, not the source. Where they disagree, the conflict is surfaced for the human to settle rather than quietly resolved.
+**Review:** `project-review` runs two cold passes as independent agents that never see each other's notes: a non-technical recruiter and a metric-tracing senior engineer, both reading the page as written and as rendered. Where they disagree, the conflict is surfaced for the human to settle rather than quietly resolved.
 
 ## Engineering Decisions
 
@@ -131,14 +133,14 @@ Four decisions shaped the build. Each turned down a tempting shortcut for a prop
 
 | Decision | Alternative rejected | Payoff |
 |---|---|---|
-| Generate covers and diagrams from design tokens | Static images, or image-model art | A theme switch or full redesign carries through every asset for free |
+| Generate covers and diagrams from tracked sources and design tokens | Hand-made images, or image-model art | A theme switch or full redesign carries through every asset for free |
 | Content as MDX on a static Next.js app | A CMS, or plain static HTML | Diffable plain-text content; room to add a blog or accounts without a rebuild |
 | Ground every claim in a real source | Trusting fluent model output | No slop — a metric that can't be traced is cut, enforced at build |
 | Review cold, in two independent passes | One reviewer who has seen the author's reasoning | Adversarial review that surfaces the author's blind spots |
 
-### Generate from design tokens, not images
+### Generate from sources and tokens, not image models
 
-The covers and diagrams could have been static images: drawn once, or produced by an image model. Both were rejected. A static image goes stale the moment the site's colors change and has to be remade by hand; an image-model cover reads as generic, never quite matches the design system, and needs endless fine-tuning to not look like stock AI art. Instead every cover is a live component and every diagram an SVG, both built from the same design tokens as the site. The cost is that covers are clean and systematic rather than richly illustrated, a deliberate trade given the alternative is incoherence. The payoff is that a theme switch or a full redesign carries through every asset for free.
+The covers and diagrams could have been static images: drawn once, or produced by an image model. Both were rejected. A static image goes stale the moment the site's colors change and has to be remade by hand; an image-model cover reads as generic, never quite matches the design system, and needs endless fine-tuning to not look like stock AI art. Instead every diagram is an SVG built from the same design tokens as the site, and every cover is generated from a tracked source: the project's own output where one exists, grounded and annotated in those tokens, or a live component drawn in them where none does. The cost is that covers are clean and systematic rather than richly illustrated, a deliberate trade given the alternative is incoherence. The payoff is that a theme switch or a full redesign carries through every asset for free.
 
 ### Content as MDX, on a stack that can grow
 
@@ -146,7 +148,7 @@ Project pages are MDX: not a CMS, not bespoke React. The reason is operational: 
 
 ### Ground everything, invent nothing
 
-The rule the whole content pipeline is built around is that no claim reaches a page without a traceable source: a file, a build output, a measurement re-run live. A metric that cannot be grounded is cut, not guessed. This is the line between using AI as leverage and shipping AI slop, and it is enforced rather than merely intended: a content guard blocks filler and stand-in language, and the build fails on invalid or incomplete data.
+The rule the whole content pipeline is built around is that no claim reaches a page without a traceable source: a file, a build output, a measurement re-run live. A metric that cannot be grounded is cut, not guessed. This is the line between using AI as leverage and shipping AI slop, and it is enforced rather than merely intended: a content guard, a Claude Code hook that runs before the agent writes to a published page, blocks stock AI phrasing and stand-in text, and the build fails on invalid or incomplete data.
 
 ### Review cold, in two passes
 
@@ -170,18 +172,18 @@ Four skills write, illustrate, and review each project's deep-dive: grounded in 
 
 The parallel outcome is the site you are reading. Success for it was never "it looks nice": a portfolio a recruiter opens on a phone is held to the same bar as any product site, and that bar is what the design and engineering decisions above were made to hit. The site meets it.
 
-It holds up the same in either theme — and so does every asset the system generates. Each project's cover is composed from the same role-based design tokens, defined once per theme, handwritten annotations included, so it re-themes along with the page, contrast held to WCAG AA in both, and a full redesign carries through for free. Here is a different project's cover — the masked-autoencoders study — doing exactly that:
+It holds up the same in either theme — and so does every asset the system generates. Each project's cover takes its ground, marks and handwritten annotations from the same role-based design tokens, defined once per theme, so it re-themes along with the page, contrast held to WCAG AA in both, and a full redesign carries through for free. Here is a different project's cover — the model-extraction study — doing exactly that:
 
-<DiagramRow caption="Another project's live cover — the masked-autoencoders study — in light and dark, re-themed from the same design tokens, contrast held in both.">
+<DiagramRow caption="Another project's live cover — the model-extraction study — in light and dark, re-themed from the same design tokens, contrast held in both.">
   <DiagramPanel
     src="/projects/self-building-portfolio/theme-adaptive-light.webp"
-    alt="The masked-autoencoders project's live cover in the light theme: a masked-input grid with dark accent cells, an encoder and dashed decoder, a reconstruction grid, and handwritten annotations, on a light surface."
+    alt="The model-extraction project's live cover in the light theme: queries flow through a victim API drawn as a dark neural network, out as pseudo labels, into a smaller green surrogate network, with a bar of the victim's answers eight of ten filled and green handwritten notes, on a light surface."
     aspect="16/9"
     label="Light"
   />
   <DiagramPanel
     src="/projects/self-building-portfolio/theme-adaptive-dark.webp"
-    alt="The same masked-autoencoders cover in the dark theme: the grids, encoder, and decoder on a dark surface, the accents brighter, contrast preserved."
+    alt="The same model-extraction cover in the dark theme: the whole cover on a deep green project-colour ground, the victim network turned light, the surrogate, answer bar and notes in a brighter green, contrast preserved."
     aspect="16/9"
     label="Dark"
   />
@@ -207,7 +209,7 @@ Those bars hold together because of the token discipline: the contrast and theme
   With a complete source (a finished repository, a report, a build to measure), the pipeline has what it needs. With a partial one (an early brief, a few initial documents, or a confidential client project on an inaccessible codebase, with nothing in it that can be handed to a model), there is less to ground against, and the write-up can be only as honest as its inputs allow. The discipline holds; it cannot manufacture what the source won't give it.
 </Callout>
 
-And the system has only been run on one kind of thing: technical project case studies, directed by the engineer who built it. Whether the same contract holds for other content, other voices, or another operator's judgment is untested. The pipeline encodes one person's bar, which is exactly why the output stays cohesive, and also the edge of what it has so far been asked to do.
+And the system has only been run on one kind of thing: technical project case studies (research, freelance and web-design projects), directed by the engineer who built it. Whether the same contract holds for other content, other voices, or another operator's judgment is untested. The pipeline encodes one person's bar, which is exactly why the output stays cohesive, and also the edge of what it has so far been asked to do.
 
 ## Next Steps
 

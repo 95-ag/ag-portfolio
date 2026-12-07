@@ -1,7 +1,12 @@
 import type { AboutFrontmatter } from "@/lib/schemas/about";
 import type { PostFrontmatter } from "@/lib/schemas/post";
 import { isVideo, type ProjectFrontmatter } from "@/lib/schemas/project";
-import { AUTHOR_NAME, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import {
+  AUTHOR_NAME,
+  SITE_DESCRIPTION,
+  SITE_OG_IMAGE,
+  SITE_URL,
+} from "@/lib/site";
 
 // Serialize a JSON-LD object for embedding in a <script> tag. JSON.stringify does
 // not escape `<`, so a value containing `</script>` would break out of the tag.
@@ -46,7 +51,7 @@ export function buildPersonSchema(
     "@type": "Person",
     name: about.name,
     url: SITE_URL,
-    jobTitle: "ML AI Engineer",
+    jobTitle: "AI & Web Engineer",
     description: about.positioning,
     image: `${SITE_URL}${about.headshot}`,
     sameAs: [about.socials.github, about.socials.linkedin].filter(Boolean),
@@ -54,10 +59,12 @@ export function buildPersonSchema(
   };
 }
 
-// Matches the page's OG image (ogImage, else heroImage), but a video hero is not an image.
-function projectImage(fm: ProjectFrontmatter): string | undefined {
+// A project's own share image, read by its page's OG tags and its JSON-LD. A video hero is not an image,
+// so it shares its poster, the still the schema requires beside every video hero.
+export function projectShareImage(fm: ProjectFrontmatter): string | undefined {
   if (fm.ogImage) return fm.ogImage;
-  return fm.heroImage && !isVideo(fm.heroImage) ? fm.heroImage : undefined;
+  if (!fm.heroImage) return undefined;
+  return isVideo(fm.heroImage) ? fm.heroPoster : fm.heroImage;
 }
 
 export function buildSoftwareSourceCodeSchema(
@@ -82,7 +89,9 @@ export function buildSoftwareSourceCodeSchema(
       url: SITE_URL,
     },
     keywords: fm.tags.join(", "),
-    ...(projectImage(fm) ? { image: `${SITE_URL}${projectImage(fm)}` } : {}),
+    ...(projectShareImage(fm)
+      ? { image: `${SITE_URL}${projectShareImage(fm)}` }
+      : {}),
     ...(fm.links?.github ? { codeRepository: fm.links.github } : {}),
   };
 }
@@ -105,12 +114,12 @@ export function buildBlogPostingSchema(slug: string, fm: PostFrontmatter) {
       url: SITE_URL,
     },
     keywords: fm.tags.join(", "),
-    image: `${SITE_URL}${fm.ogImage ?? "/opengraph-image"}`,
+    image: `${SITE_URL}${fm.ogImage ?? SITE_OG_IMAGE.url}`,
   };
 }
 
 export function buildBreadcrumbSchema(
-  items: Array<{ name: string; url: string }>,
+  items: Array<{ name: string; href: string }>,
 ) {
   return {
     "@context": "https://schema.org",
@@ -119,7 +128,7 @@ export function buildBreadcrumbSchema(
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url,
+      item: item.href === "/" ? SITE_URL : `${SITE_URL}${item.href}`,
     })),
   };
 }

@@ -2,7 +2,8 @@
 
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 
-// Declared exception to the duration scale (DESIGN.md → Motion Principles → Cover motion): the pause between plays.
+// Declared exception to the duration scale (DESIGN.md → Motion Principles → Cover motion): the pause between plays of
+// a cover not built as a seamless cycle.
 const PAUSE_MS = 5000;
 const LONGEST_PLAY_MS = 14000;
 const SHORTEST_PLAY_MS = 1500;
@@ -17,9 +18,10 @@ function playLength(el: HTMLElement) {
   return Math.min(LONGEST_PLAY_MS, Math.max(SHORTEST_PLAY_MS, longest));
 }
 
-// Plays the cover inside `ref` while it is in view and `enabled` — one play, a pause, again — and neither hover nor
-// focus changes that. It marks the element `data-cover-active`, which cover.css plays. Under reduced motion it never
-// marks it, so the cover stays on its static base.
+// Plays the cover inside `ref` while it is in view and `enabled`, and neither hover nor focus changes that. It marks the
+// element `data-cover-active`, which cover.css plays. A cover marked `data-cover-seamless` cycles on its own endless
+// animation, so it stays marked while in view; any other plays once, pauses, and plays again. Leaving view clears the
+// mark, so a return starts from the first frame. Under reduced motion it never marks it: the static base stays.
 export function useCoverLoop(
   ref: RefObject<HTMLElement | null>,
   enabled = true,
@@ -53,6 +55,7 @@ export function useCoverLoop(
       new Promise<void>((resolve) => window.setTimeout(resolve, ms));
     const play = async () => {
       const mine = ++run;
+      const seamless = el.querySelector("[data-cover-seamless]") !== null;
       while (run === mine) {
         el.dataset.coverActive = "true";
         if (el.dataset.coverArmed === "true") {
@@ -61,6 +64,7 @@ export function useCoverLoop(
             animation.play();
           }
         }
+        if (seamless) return;
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => resolve()),
         );
@@ -72,8 +76,10 @@ export function useCoverLoop(
     };
     // A callback also fires as a cover slides inside its tile and crosses the threshold; only entering or leaving the
     // view (or the slide becoming active or not) starts or stops the loop, so that never restarts a play.
+    // Until the loop is enabled an armed cover belongs to the arming effect above. WebKit notifies this observer as a cube
+    // face turns in and lands; disarming on that showed the complete frame until the loop began.
     const sync = () => {
-      if (!(enabled && inView) && el.dataset.coverArmed === "true") {
+      if (enabled && !inView && el.dataset.coverArmed === "true") {
         delete el.dataset.coverArmed;
         el.dataset.coverActive = "false";
       }

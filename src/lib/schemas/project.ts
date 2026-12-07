@@ -20,6 +20,7 @@ const LinksSchema = z
   .strictObject({
     github: z.string().url().optional(),
     demo: z.string().url().optional(),
+    beta: z.string().url().optional(),
     paper: z.string().optional(),
     report: z.string().optional(),
     presentation: z.string().optional(),
@@ -68,7 +69,7 @@ export const ProjectFrontmatterSchema = z
     // When the page last changed, for crawlers only — publishedAt is the project's own date.
     updatedAt: IsoDate.optional(),
     order: z.number(),
-    // The project's colour slot; uniqueness across projects is a cross-file rule (assertProjectSet).
+    // The project's colour slot; a slot shared by published projects warns (warnSharedColours).
     colour: z.number().int().min(1).max(12),
     // Hero is satisfied by EITHER a registered live cover component (preferred) OR a
     // static heroImage (image or video). Optional: heroless builds pass in dev/preview

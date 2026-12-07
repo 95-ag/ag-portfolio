@@ -58,17 +58,64 @@ import {
 
 const PROJECT_COLOUR_SLOTS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-// Slots 1–12 as text (`ink`); the cover roles derive from them (DESIGN.md → Colors → Covers).
-const PROJECT_COLOUR_GROUPS: SwatchGroup[] = [
-  {
-    label: "Project colours · ink",
-    tokens: PROJECT_COLOUR_SLOTS.map((n) => ({
-      token: `--project-${n}-ink`,
-      name: `Slot ${n} Ink`,
-      usage: "The colour as text: hover titles, tags, tab bars, page colour",
-    })),
-  },
-];
+const PROJECT_COLOUR_ROLES = [
+  ["ink", "ink"],
+  ["cover", "cover"],
+  ["cover-chip", "chip"],
+  ["cover-rule", "rule"],
+  ["cover-text", "text"],
+  ["cover-muted", "muted"],
+  ["cover-marks", "marks"],
+] as const;
+
+// One card per slot: its seven tokens as one band, each stripe named under it, so all 84 resolve live in 12 cards.
+function ProjectColourSlots() {
+  return (
+    <div className="flex flex-col gap-[var(--spacing-md)]">
+      <span className="mono-anchor">Project colours</span>
+      <div className="body-caption">
+        Twelve slots, seven roles each: <span className="mono-code">ink</span>{" "}
+        is the colour as text; <span className="mono-code">cover</span> is a
+        filled cover's ground, and the five{" "}
+        <span className="mono-code">cover-*</span> roles are drawn on it. Filled
+        and marker covers are shown under Domain → Project Detail → Cover.
+      </div>
+      <div className="grid grid-cols-1 gap-[var(--spacing-sm)] sm:grid-cols-2 xl:grid-cols-3">
+        {PROJECT_COLOUR_SLOTS.map((n) => (
+          <div
+            key={n}
+            className="flex flex-col overflow-hidden border border-[var(--hairline)]"
+          >
+            <div aria-hidden="true" className="grid h-10 grid-cols-7">
+              {PROJECT_COLOUR_ROLES.map(([role]) => (
+                <span
+                  key={role}
+                  style={{ background: `var(--project-${n}-${role})` }}
+                />
+              ))}
+            </div>
+            <div className="grid grid-cols-7 border-b border-[var(--hairline)] bg-[var(--surface-elevated)]">
+              {PROJECT_COLOUR_ROLES.map(([role, label]) => (
+                <span key={role} className="support-meta truncate text-center">
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="flex items-baseline justify-between gap-[var(--spacing-sm)] bg-[var(--surface-elevated)] p-[var(--spacing-sm)]">
+              <span
+                className="body-emphasis"
+                style={{ color: `var(--project-${n}-ink)` }}
+              >
+                Slot {n}
+              </span>
+              <span className="mono-code">--project-{n}-*</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const POST_HUE_GROUPS: SwatchGroup[] = [
   {
@@ -136,7 +183,7 @@ const COLOR_GROUPS: SwatchGroup[] = [
       {
         token: "--surface-tag",
         name: "Surface Tag",
-        usage: "Neutral control fill: the neutral Button's hover",
+        usage: "Neutral tile and chip fill: post tiles in dark, caption chips",
       },
     ],
   },
@@ -192,7 +239,9 @@ const COLOR_GROUPS: SwatchGroup[] = [
       },
     ],
   },
-  ...PROJECT_COLOUR_GROUPS,
+];
+
+const COLOR_GROUPS_AFTER_PROJECT: SwatchGroup[] = [
   ...POST_HUE_GROUPS,
   {
     label: "Semantic",
@@ -211,7 +260,7 @@ const COLOR_GROUPS: SwatchGroup[] = [
   },
 ];
 
-// Responsive steps mirror the typography.css media overrides (tablet = 769–1279px, mobile = ≤768px);
+// Responsive steps mirror the typography.css media overrides (tablet = 768–1279px, mobile = <768px);
 // only display/heading/lead resize.
 const TYPE_TOKENS: TypeToken[] = [
   {
@@ -222,6 +271,8 @@ const TYPE_TOKENS: TypeToken[] = [
     lh: 84,
     sample: "The hero display line, the single largest statement on a page.",
     responsive: { tablet: 52, mobile: 40 },
+    tabletLh: 58,
+    mobileLh: 48,
   },
   {
     token: "display-title",
@@ -229,8 +280,11 @@ const TYPE_TOKENS: TypeToken[] = [
     size: 56,
     weight: 600,
     lh: 64,
-    sample: "Page titles for project and listing pages, set at display scale.",
+    sample:
+      "The H1 of a project page or a post, one tier below the page headline.",
     responsive: { tablet: 46, mobile: 36 },
+    tabletLh: 54,
+    mobileLh: 44,
   },
   {
     token: "heading-display",
@@ -240,6 +294,8 @@ const TYPE_TOKENS: TypeToken[] = [
     lh: 58,
     sample: "The About page's positioning line.",
     responsive: { tablet: 32, mobile: 32 },
+    tabletLh: 40,
+    mobileLh: 40,
   },
   {
     token: "site-name",
@@ -249,6 +305,8 @@ const TYPE_TOKENS: TypeToken[] = [
     lh: 34,
     sample: "Aishwarya Ganesan",
     responsive: { tablet: 20, mobile: 18 },
+    tabletLh: 30,
+    mobileLh: 28,
   },
   {
     token: "heading-section",
@@ -256,8 +314,11 @@ const TYPE_TOKENS: TypeToken[] = [
     size: 26,
     weight: 600,
     lh: 34,
-    sample: "Secondary section headings within a page.",
+    sample:
+      "Major section headings on editorial pages, and spotlight project titles.",
     responsive: { tablet: 24, mobile: 24 },
+    tabletLh: 32,
+    mobileLh: 32,
   },
   {
     token: "heading-component",
@@ -283,6 +344,8 @@ const TYPE_TOKENS: TypeToken[] = [
     lh: 34,
     sample: "Lead paragraph that opens a section at a larger reading size.",
     responsive: { tablet: 20, mobile: 18 },
+    tabletLh: 30,
+    mobileLh: 28,
   },
   {
     token: "body-primary",
@@ -315,8 +378,7 @@ const TYPE_TOKENS: TypeToken[] = [
     size: 14,
     weight: 400,
     lh: 20,
-    sample:
-      "Caption and metadata text for figures, footnotes, and small print.",
+    sample: "Figure captions, card and spotlight summaries, post rail values.",
   },
   {
     token: "callout-title",
@@ -348,7 +410,7 @@ const TYPE_TOKENS: TypeToken[] = [
     size: 13,
     weight: 400,
     lh: 20,
-    sample: "Supporting metadata such as footer notes and rail labels.",
+    sample: "Footer, TOC items, the section progress nav and breadcrumbs.",
   },
   {
     token: "mono-anchor",
@@ -356,7 +418,7 @@ const TYPE_TOKENS: TypeToken[] = [
     size: 15,
     weight: 500,
     lh: 20,
-    sample: "Mono anchor for section indices and structural markers.",
+    sample: "Page eyebrows, section labels and role labels.",
   },
   {
     token: "insight-label",
@@ -364,7 +426,7 @@ const TYPE_TOKENS: TypeToken[] = [
     size: 13,
     weight: 500,
     lh: 16,
-    sample: "Mono label that tags a key insight or pull-quote.",
+    sample: "Tags, post-rail labels, the spotlight counter and caption chips.",
   },
   {
     token: "mono-code",
@@ -388,7 +450,7 @@ const SPACING_TOKENS: BarItem[] = [
   { token: "5xl", px: 128 },
 ];
 
-// Layout-specific spacing (gutter + responsive page margins) — not part of the geometric xs–5xl scale.
+// Layout-specific spacing (gutter + responsive page margins) — not part of the xs–5xl scale.
 const LAYOUT_SPACING_TOKENS: BarItem[] = [
   { token: "gutter", px: 24 },
   { token: "margin-mobile", px: 20 },
@@ -445,7 +507,7 @@ const DEPTH_LEVELS: DepthLevel[] = [
     spec: "surface-glass: surface-floating (55%) + blur(20px) saturate(170%) + 1px edge-floating",
     className: "surface-glass",
     usage:
-      "Nav button and menu card, scroll-to-top, theme toggle, credits Play / Pause",
+      "Nav button and menu card, scroll-to-top, theme toggle, credits Play / Pause, the ScreenFigure clip pause",
   },
   {
     name: "Level 3 · Border + raised",
@@ -550,8 +612,8 @@ const ICON_SIZES = [
   },
   {
     px: 12,
-    label: "12–14px",
-    context: "Inline indicators (the new-tab icon)",
+    label: "12px",
+    context: "Inline indicators (the new-tab icon, copy)",
   },
 ];
 
@@ -570,7 +632,11 @@ export function FoundationsSections() {
         source="src/styles/theme.css → :root / [data-theme]"
         intro="Neutrals, one site accent, the twelve project colours and the four post hues, each resolving to the live theme. There is no second accent; a project or post page lifts its own colour slot into the accent family."
       >
-        <SwatchGrid groups={COLOR_GROUPS} />
+        <div className="flex flex-col gap-[var(--spacing-xl)]">
+          <SwatchGrid groups={COLOR_GROUPS} />
+          <ProjectColourSlots />
+          <SwatchGrid groups={COLOR_GROUPS_AFTER_PROJECT} />
+        </div>
       </GallerySection>
 
       <GallerySection
@@ -578,7 +644,7 @@ export function FoundationsSections() {
         title="Foundations · Typography"
         mapsTo="Foundations → Typography"
         source="src/styles/typography.css"
-        intro="Eighteen semantic type tokens, each fixing a family, size, weight, and line-height for one role. Dark theme applies grayscale font-smoothing so weight hierarchy holds."
+        intro="Nineteen semantic type tokens, each fixing a family, size, weight, and line-height for one role, in Manrope, Inter and JetBrains Mono. The fourth family, Caveat, has no token: it is for the handwritten notes on covers only. Dark theme applies grayscale font-smoothing so weight hierarchy holds."
       >
         <TypeScaleList tokens={TYPE_TOKENS} />
       </GallerySection>
@@ -594,7 +660,8 @@ export function FoundationsSections() {
           <h3>A heading in prose</h3>
           <h4>A narrative subhead</h4>
           <p>
-            Body copy with a <a href="#ds-prose">link</a>, some{" "}
+            Body copy with a <a href="https://example.com">link</a>, an in-page{" "}
+            <a href="#ds-prose">anchor link</a>, some{" "}
             <strong>strong emphasis</strong>, and <code>inline code</code>.
             Paragraphs hold the reading-column measure and rhythm.
           </p>
@@ -637,7 +704,7 @@ export function FoundationsSections() {
         title="Foundations · Spacing"
         mapsTo="Foundations → Spacing"
         source="--spacing-*"
-        intro="A strict 4px base scale. Every padding, margin, gap, and section rhythm steps geometrically from 4px to 128px."
+        intro="A strict 4px base scale from 4px to 128px for every padding, margin, gap, and section rhythm."
       >
         <div className="flex flex-col gap-[var(--spacing-xl)]">
           <BarScale items={SPACING_TOKENS} varPrefix="--spacing-" />
@@ -673,7 +740,7 @@ export function FoundationsSections() {
         title="Foundations · Motion"
         mapsTo="Foundations → Motion & Interaction"
         source="--duration-* / --ease-*"
-        intro="Three durations and two easing curves, used sparingly. Every animation is gated on prefers-reduced-motion."
+        intro="Three durations and two easing curves, used sparingly. Under prefers-reduced-motion movement is removed; colour transitions stay."
       >
         <SpecimenGroup title="Durations">
           <DurationScale items={DURATION_TOKENS} />
@@ -793,7 +860,7 @@ export function FoundationsSections() {
           id="layout-scaffold"
           name="Container · Section · Sticky"
           source="@/components/layout/*"
-          description="Page-scaffold wrappers: Container (max-w 1200px + responsive padding), Section (vertical rhythm), Sticky (scroll-pinned). Container and Section shape this page directly; Sticky is demoed below."
+          description="Page-scaffold wrappers: Container (a default 1200px box, or the 1440px cap box, with the page margin), Section (vertical rhythm), Sticky (scroll-pinned). Container and Section shape this page directly; Sticky is demoed below."
         >
           <p className="body-caption">
             Container and Section are best seen in context: this page is wrapped
@@ -826,7 +893,8 @@ export function FoundationsSections() {
           <p className="body-emphasis">Photography</p>
           <ul>
             <li>
-              Monochrome or muted, restrained saturation, editorial composition.
+              Natural colour, restrained saturation, structured framing,
+              editorial composition.
             </li>
             <li>Supports understanding — never decorative or dominant.</li>
             <li>
@@ -847,6 +915,17 @@ export function FoundationsSections() {
             <li>
               tldraw → SVG — fallback only for layouts the SVG theme cannot
               express.
+            </li>
+            <li>
+              Marks take the page colour of the project they illustrate, in
+              light and dark versions — never hand-recoloured.
+            </li>
+          </ul>
+          <p className="body-emphasis">Not shown here</p>
+          <ul>
+            <li>
+              The favicon and the share card (<code>og-card.png</code>) are
+              metadata assets, not design-system items.
             </li>
           </ul>
         </div>
@@ -879,7 +958,7 @@ export function FoundationsSections() {
             {MATERIAL_ICONS.map(({ name, Icon }) => (
               <div
                 key={name}
-                className="flex flex-col items-center gap-[var(--spacing-xs)]"
+                className="flex flex-col items-start gap-[var(--spacing-xs)]"
               >
                 <Icon size={ICON_GRID_SIZE} />
                 <span className="mono-code">{name}</span>
@@ -898,7 +977,7 @@ export function FoundationsSections() {
             {BRAND_ICONS.map(({ name, Icon }) => (
               <div
                 key={name}
-                className="flex flex-col items-center gap-[var(--spacing-xs)]"
+                className="flex flex-col items-start gap-[var(--spacing-xs)]"
               >
                 <Icon size={ICON_GRID_SIZE} />
                 <span className="mono-code">{name}</span>

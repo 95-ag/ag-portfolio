@@ -16,6 +16,7 @@ import {
   AUTHOR_NAME,
   FEED_TITLE,
   SITE_DESCRIPTION,
+  SITE_OG_IMAGE,
   SITE_URL,
 } from "@/lib/site";
 import "./globals.css";
@@ -39,9 +40,11 @@ export const metadata: Metadata = {
     type: "website",
     siteName: AUTHOR_NAME,
     locale: "en_US",
+    images: [SITE_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
+    images: [SITE_OG_IMAGE],
   },
   robots: {
     index: true,

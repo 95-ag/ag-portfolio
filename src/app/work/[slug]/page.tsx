@@ -1,12 +1,11 @@
-import rehypeShiki from "@shikijs/rehype";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import remarkGfm from "remark-gfm";
 import { WestIcon } from "@/components/icons/material/west";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { mdxComponents } from "@/components/mdx/mdx-components";
+import { mdxOptions } from "@/components/mdx/mdx-options";
 import { Cover } from "@/components/project/cover";
 import { CoverLoop } from "@/components/project/cover-loop";
 import { HeroMetaOverlay } from "@/components/project/hero-meta-overlay";
@@ -15,7 +14,6 @@ import { ProjectOverview } from "@/components/project/project-overview";
 import { SectionProgressNav } from "@/components/project/section-progress-nav";
 import { TechStack } from "@/components/project/tech-stack";
 import { Related } from "@/components/ui/display/related";
-import type { Crumb } from "@/components/ui/links/breadcrumbs";
 import {
   coverSubject,
   getAllProjects,
@@ -25,9 +23,10 @@ import { getRelatedForProject } from "@/lib/content/related";
 import {
   buildBreadcrumbSchema,
   buildSoftwareSourceCodeSchema,
+  projectShareImage,
   serializeJsonLd,
 } from "@/lib/seo/jsonld";
-import { AUTHOR_NAME, SITE_URL } from "@/lib/site";
+import { AUTHOR_NAME, SITE_OG_IMAGE } from "@/lib/site";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -45,7 +44,11 @@ export async function generateMetadata({ params }: Props) {
   const project = getProjectBySlug(slug);
   if (!project) return {};
   const fm = project.frontmatter;
-  const heroImg = fm.ogImage ?? fm.heroImage;
+  const shared = projectShareImage(fm);
+  // heroAlt describes the hero and its raster; an ogImage override is a different picture, so it goes without.
+  const image = shared
+    ? { url: shared, alt: fm.ogImage ? undefined : fm.heroAlt }
+    : SITE_OG_IMAGE;
   return {
     title: fm.title,
     description: fm.metaDescription ?? fm.summary,
@@ -62,11 +65,11 @@ export async function generateMetadata({ params }: Props) {
         ? { modifiedTime: new Date(fm.updatedAt).toISOString() }
         : {}),
       authors: [AUTHOR_NAME],
-      ...(heroImg ? { images: [heroImg] } : {}),
+      images: [image],
     },
     twitter: {
       card: "summary_large_image" as const,
-      ...(heroImg ? { images: [heroImg] } : {}),
+      images: [image],
     },
   };
 }
@@ -79,17 +82,12 @@ export default async function ProjectPage({ params }: Props) {
   const fm = project.frontmatter;
   const softwareSourceCodeSchema = buildSoftwareSourceCodeSchema(slug, fm);
   // No visible trail on a project page; the structured data below still carries it.
-  const trail: Crumb[] = [
+  const trail = [
     { name: "Home", href: "/" },
     { name: "Work", href: "/work" },
     { name: fm.title, href: `/work/${slug}` },
   ];
-  const breadcrumbSchema = buildBreadcrumbSchema(
-    trail.map(({ name, href }) => ({
-      name,
-      url: href === "/" ? SITE_URL : `${SITE_URL}${href}`,
-    })),
-  );
+  const breadcrumbSchema = buildBreadcrumbSchema(trail);
   const related = getRelatedForProject(slug);
 
   return (
@@ -136,25 +134,7 @@ export default async function ProjectPage({ params }: Props) {
                   <MDXRemote
                     source={project.body}
                     components={mdxComponents}
-                    options={{
-                      mdxOptions: {
-                        remarkPlugins: [remarkGfm],
-                        rehypePlugins: [
-                          [
-                            rehypeShiki,
-                            {
-                              themes: {
-                                light: "light-plus",
-                                dark: "dark-plus",
-                              },
-                              // No default color → Shiki emits only CSS vars (no inline
-                              // token colors), so the dark-theme swap needs no !important.
-                              defaultColor: false,
-                            },
-                          ],
-                        ],
-                      },
-                    }}
+                    options={{ mdxOptions }}
                   />
                 </div>
               </article>

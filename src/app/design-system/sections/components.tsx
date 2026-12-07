@@ -1,8 +1,8 @@
-import rehypeShiki from "@shikijs/rehype";
 import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { GitHubIcon } from "@/components/icons/brands/github";
+import { DownloadIcon } from "@/components/icons/material/download";
 import { EastIcon } from "@/components/icons/material/east";
 import { MailIcon } from "@/components/icons/material/mail";
 import { NorthEastIcon } from "@/components/icons/material/north-east";
@@ -14,7 +14,9 @@ import { Figure } from "@/components/mdx/figure";
 import type { FigureWidth } from "@/components/mdx/figure-width";
 import { Highlight } from "@/components/mdx/highlight";
 import { mdxComponents } from "@/components/mdx/mdx-components";
+import { mdxOptions } from "@/components/mdx/mdx-options";
 import { ScreenCarousel, ScreenSlide } from "@/components/mdx/screen-carousel";
+import { Screen, ScreenFigure } from "@/components/mdx/screen-figure";
 import { Footer } from "@/components/shell/footer";
 import { LogoMark } from "@/components/shell/logo-mark";
 import { NavView } from "@/components/shell/nav";
@@ -43,12 +45,14 @@ import { InertDemo } from "../scaffold-kit/click-guards";
 
 // Rendered through the real MDX + Shiki pipeline (not hand-fed) so the highlighting matches a real
 // content code fence.
-const FIGURE_WIDTHS: { width: FigureWidth; px: number }[] = [
-  { width: "xs", px: 380 },
-  { width: "sm", px: 460 },
-  { width: "md", px: 560 },
-  { width: "lg", px: 640 },
-  { width: "xl", px: 720 },
+const FIGURE_WIDTHS: { width: FigureWidth; label: string }[] = [
+  { width: "default", label: "the column" },
+  { width: "xs", label: "380px" },
+  { width: "sm", label: "460px" },
+  { width: "md", label: "560px" },
+  { width: "lg", label: "640px" },
+  { width: "xl", label: "720px" },
+  { width: "wide", label: "960px" },
 ];
 
 const SAMPLE_SIDE_BY_SIDE_MDX = `<SideBySide>
@@ -305,7 +309,7 @@ export function ComponentsSections() {
             id="ui-link-pill"
             name="LinkPill"
             source="@/components/ui/links/link-pill"
-            description="Compact pill link; carries a leading kind icon, a trailing new-tab icon, both or neither. Used for external and social links."
+            description="Compact pill link; carries a leading kind icon, a trailing new-tab icon, both or neither. A download (the Resume) opens in a new tab with no new-tab icon."
             headingLevel={4}
           >
             <div className="flex flex-wrap gap-[var(--spacing-sm)]">
@@ -322,6 +326,13 @@ export function ComponentsSections() {
               <LinkPill href="#ui-link-pill">Bare link</LinkPill>
               <LinkPill href="#ui-link-pill" external>
                 Bare external
+              </LinkPill>
+              <LinkPill
+                href="#ui-link-pill"
+                icon={<DownloadIcon size={16} />}
+                newTab
+              >
+                Resume
               </LinkPill>
             </div>
           </Specimen>
@@ -405,10 +416,16 @@ export function ComponentsSections() {
             id="ui-heading"
             name="Heading"
             source="@/components/ui/display/heading"
-            description="Maps a heading level (h1–h6) to a semantic type token, keeping level (a11y) and visual style decoupled. Used by the page headers on home, about, work, and 404. The six type values are in Foundations → Typography; demoed at level 4 below."
+            description="Maps a heading level (h1–h6) to a semantic type token, keeping level (a11y) and visual style decoupled. All six type values, each at level 4; token values are in Foundations → Typography."
             headingLevel={4}
           >
             <div className="flex flex-col gap-[var(--spacing-md)]">
+              <Heading level={4} type="display-primary">
+                display-primary
+              </Heading>
+              <Heading level={4} type="display-title">
+                display-title
+              </Heading>
               <Heading level={4} type="heading-display">
                 heading-display
               </Heading>
@@ -417,6 +434,9 @@ export function ComponentsSections() {
               </Heading>
               <Heading level={4} type="heading-component">
                 heading-component
+              </Heading>
+              <Heading level={4} type="heading-narrative">
+                heading-narrative
               </Heading>
             </div>
           </Specimen>
@@ -440,7 +460,7 @@ export function ComponentsSections() {
             id="ui-copyable-code"
             name="CopyableCode"
             source="@/components/ui/display/copyable-code"
-            description="Inline code with a copy button; used for shell and install commands."
+            description="Interactive code chip that copies its value to the clipboard; the sunken surface and hairline read as a code chip that is also a control."
             headingLevel={4}
           >
             <CopyableCode
@@ -457,7 +477,7 @@ export function ComponentsSections() {
             points={[
               "Opens below the mark, or above it when there is no room below, aligned to its outer edge, and appears instantly.",
               "The panel is portaled, so it is never clipped by its container.",
-              "The trigger is a real button, or a link when it has an href: hover or focus reveals, click follows, and on touch the first tap reveals and the second follows (this page cancels link clicks, so the link specimen reveals only).",
+              "The trigger is a real button, or a link when it has an href: hover or focus reveals, click follows, and on touch the first tap reveals and the second follows.",
             ]}
             spec="surface-elevated · hairline · radius-xs · body-caption · z-popover (45) · 44×44 hit area"
             headingLevel={4}
@@ -521,7 +541,7 @@ export function ComponentsSections() {
               "Opens a modal over a surface backdrop with the caption beneath the image: a raster never renders larger than its natural size, while a vector diagram scales to fit.",
               "Traps focus, locks scroll, and closes on Esc, a backdrop click or the close button, returning focus to the trigger.",
               "The open transition is opacity-only and instant under reduced motion.",
-              "Figure, Diagram and DiagramPanel carry it; cards and heroes do not.",
+              "Figure, Diagram and DiagramPanel carry it; cards and heroes do not. A clip opening in it: ScreenFigure; a wide drawing: Diagram · wide drawing.",
             ]}
             spec="surface at 95% · 44×44 close button, 20px icon · z-lightbox (70) · opacity on duration-base"
             headingLevel={4}
@@ -551,7 +571,7 @@ export function ComponentsSections() {
             source="@/components/ui/display/related"
             description="Curated next reads at the end of a long-form page: up to 3 items mixing projects and posts, each a type label, title and one-line summary."
             points={[
-              "Renders its own H2 and nothing at all when given no items.",
+              "Renders its own H2.",
               "Stacked through tablet, three columns from lg.",
             ]}
             spec="mono-anchor H2 · full-width hairline above the list, and between stacked items below lg · title underlines on hover"
@@ -682,17 +702,17 @@ export function ComponentsSections() {
             source="@/components/mdx/screen-carousel"
             description="App screens paired with the prose that explains them, one ScreenSlide per screen."
             points={[
-              "From lg on a window at least 677px tall it pages: the frame grows from 220px to 280px with the window height, with chevrons and position dots.",
+              "From lg on a window at least 677px tall it pages: the frame grows from 477px to 607px tall with the window height, its width set by the aspect, with chevrons and position dots.",
               "From lg on a shorter window the screens sit side by side; below lg they stack with the frame half the screen tall.",
               "Resize the window to see each.",
             ]}
             spec={
-              "<ScreenSlide image | video poster alt caption?>prose</ScreenSlide>"
+              '<ScreenCarousel label aspect="w/h"><ScreenSlide image | video poster alt caption?>prose</ScreenSlide></ScreenCarousel>'
             }
             headingLevel={4}
           >
             <div className="prose-content">
-              <ScreenCarousel label="Sample screens">
+              <ScreenCarousel label="Sample screens" aspect="590/1278">
                 <ScreenSlide
                   image="/design-system/samples/screen-1.svg"
                   alt="Neutral sample phone screen"
@@ -723,6 +743,96 @@ export function ComponentsSections() {
               </ScreenCarousel>
             </div>
           </Specimen>
+          <Specimen
+            id="mdx-screen-figure"
+            name="ScreenFigure"
+            source="@/components/mdx/screen-figure"
+            description="One or two phone screens on a 16:10 box the width of the text column, each whole or cropped, or one clip filling the box."
+            points={[
+              "A recording already 16:10, such as a laptop window, takes crop fill: edge to edge, with only a hairline-strong line at the edge.",
+              "A clip loops while half in view and pauses when it leaves; its pause control shows on hover, on focus and while paused.",
+              "A click opens the clip in the Lightbox, looping; a pause there holds in the figure. Under reduced motion the poster waits for play.",
+              "On an upright window the Lightbox shows the recording alone, without the 16:10 box.",
+            ]}
+            spec={
+              'Stills: <ScreenFigure crop="whole | top | bottom" caption?><Screen image aspect alt focus? /></ScreenFigure> · Clip: <ScreenFigure caption?><Screen video poster videoDark posterDark screenVideo? screenPoster? alt /></ScreenFigure>'
+            }
+            headingLevel={4}
+          >
+            <div className="prose-content">
+              <ScreenFigure caption="Clip: baked with its ground, frame and crop, one render per theme">
+                <Screen
+                  video="/design-system/samples/screen-clip-light.mp4"
+                  poster="/design-system/samples/screen-clip-light.webp"
+                  videoDark="/design-system/samples/screen-clip-dark.mp4"
+                  posterDark="/design-system/samples/screen-clip-dark.webp"
+                  screenVideo="/design-system/samples/screen-clip-screen.mp4"
+                  screenPoster="/design-system/samples/screen-clip-screen.webp"
+                  alt="Neutral sample clip: a test pattern on a phone screen"
+                />
+              </ScreenFigure>
+              <ScreenFigure caption="Fill: a 16:10 recording edge to edge, with no ground">
+                <Screen
+                  video="/design-system/samples/screen-clip-fill-light.mp4"
+                  poster="/design-system/samples/screen-clip-fill-light.webp"
+                  videoDark="/design-system/samples/screen-clip-fill-dark.mp4"
+                  posterDark="/design-system/samples/screen-clip-fill-dark.webp"
+                  alt="Neutral sample clip: a test pattern filling the box"
+                />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="whole"
+                caption="Whole: a pair, each at its own aspect"
+              >
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
+                  alt="Neutral sample phone screen"
+                />
+                <Screen
+                  image="/design-system/samples/screen-2.svg"
+                  aspect="590/980"
+                  alt="Second neutral sample phone screen"
+                />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="top"
+                caption="Top: a pair, as one screen's dark and light captures sit, dark on the left"
+              >
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
+                  alt="Neutral sample phone screen, top, left of a pair"
+                />
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
+                  alt="Neutral sample phone screen, top, right of a pair"
+                />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="bottom"
+                caption="Bottom: one screen, cropped to its bottom"
+              >
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
+                  alt="Neutral sample phone screen, bottom"
+                />
+              </ScreenFigure>
+              <ScreenFigure
+                crop="top"
+                caption="Focus: a cropped screen scrolled to its middle"
+              >
+                <Screen
+                  image="/design-system/samples/screen-1.svg"
+                  aspect="590/1278"
+                  focus="40"
+                  alt="Neutral sample phone screen, middle"
+                />
+              </ScreenFigure>
+            </div>
+          </Specimen>
         </SpecimenGroup>
 
         <SpecimenGroup title="Diagrams & Charts">
@@ -741,6 +851,41 @@ export function ComponentsSections() {
           </Specimen>
 
           <Specimen
+            id="mdx-diagram-motion"
+            name="Diagram · animated"
+            source="@/components/mdx/diagram"
+            description="A diagram of a sequence over time may add motionSrc, its animated twin. The static diagram paints first; the twin plays while half the figure is in view, with a pause control on hover and focus. Under reduced motion, and in the Lightbox, the static diagram shows."
+            spec="one play, then a 5s rest · transform and opacity only"
+            headingLevel={4}
+          >
+            <Diagram
+              src="/design-system/samples/diagram-motion.svg"
+              motionSrc="/design-system/samples/diagram-motion.motion.svg"
+              alt="Neutral sample diagram: input flows to a model, which produces an output"
+              caption="Diagram with motionSrc: a message passes through, then rests"
+            />
+          </Specimen>
+
+          <Specimen
+            id="mdx-diagram-wide"
+            name="Diagram · wide drawing"
+            source="@/components/mdx/diagram"
+            description="A diagram that reads badly at one shape may add wideSrc and wideAspect, a landscape drawing of the same content. Below md the figure shows src at its width; from md it shows the wide drawing at the column's width. The browser fetches only the drawing on screen, and the Lightbox opens that one. Resize across 768px to see the switch."
+            spec="switch at md (768px) · one fetch per width · no animated twin"
+            headingLevel={4}
+          >
+            <Diagram
+              src="/design-system/samples/diagram-wide-narrow.svg"
+              aspect="152/252"
+              width="xs"
+              wideSrc="/design-system/samples/diagram-wide.svg"
+              wideAspect="480/76"
+              alt="Neutral sample diagram: input flows to a model, which produces an output"
+              caption="Diagram with wideSrc: stacked on a phone, in a row from md"
+            />
+          </Specimen>
+
+          <Specimen
             id="mdx-figure-width"
             name="Figure width scale"
             source="@/components/mdx/figure-width"
@@ -748,12 +893,12 @@ export function ComponentsSections() {
             spec="xs 380 · sm 460 · md 560 · lg 640 · xl 720 · wide 960"
             headingLevel={4}
           >
-            {FIGURE_WIDTHS.map(({ width, px }) => (
+            {FIGURE_WIDTHS.map(({ width, label }) => (
               <Diagram
                 key={width}
                 src="/design-system/samples/diagram.svg"
                 alt={`Neutral sample diagram at the ${width} width`}
-                caption={`width="${width}" · ${px}px`}
+                caption={`width="${width}" · ${label}`}
                 width={width}
               />
             ))}
@@ -813,23 +958,7 @@ export function ComponentsSections() {
               <MDXRemote
                 source={SAMPLE_CODE_MDX}
                 components={mdxComponents}
-                options={{
-                  mdxOptions: {
-                    remarkPlugins: [remarkGfm],
-                    rehypePlugins: [
-                      [
-                        rehypeShiki,
-                        {
-                          themes: {
-                            light: "light-plus",
-                            dark: "dark-plus",
-                          },
-                          defaultColor: false,
-                        },
-                      ],
-                    ],
-                  },
-                }}
+                options={{ mdxOptions }}
               />
             </div>
           </Specimen>

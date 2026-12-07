@@ -12,18 +12,19 @@ import { LinkPill } from "@/components/ui/links/link-pill";
 import { getAbout } from "@/lib/content/about";
 import { getFeaturedProjects } from "@/lib/content/projects";
 import { buildPersonSchema, serializeJsonLd } from "@/lib/seo/jsonld";
+import { SITE_OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "About Aishwarya Ganesan — an AI engineer who builds ML systems like real software: retrieval, LLMs, model extraction, and computer vision.",
+    "About Aishwarya Ganesan, a freelance engineer building AI systems and websites engineered to last: retrieval, LLMs, ML, and web design and development.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
     type: "website",
     url: "/about",
-    images: [{ url: "/opengraph-image" }],
+    images: [SITE_OG_IMAGE],
   },
 };
 
@@ -133,8 +134,9 @@ export default function AboutPage() {
               Work with me
             </Heading>
             <p className="body-secondary">
-              Available for freelance projects and full-time roles. If you want
-              AI systems built like real engineering, let&apos;s talk.
+              Taking on freelance projects in AI systems and websites, from
+              first prototype to production. Open to the right full-time role
+              too. Email me with what you&apos;re building.
             </p>
             <div className="flex flex-wrap items-center gap-x-[var(--spacing-md)] gap-y-[var(--spacing-sm)]">
               <div className="flex flex-wrap items-center">

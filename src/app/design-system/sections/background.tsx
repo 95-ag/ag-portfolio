@@ -42,9 +42,9 @@ export function BackgroundSection() {
         id="ascii-field"
         name="AsciiField"
         source="@/components/background/ascii-field"
-        description="Seeded glyph field: three tonal tiers (accent, ink, mute), static, no animation. Full-bleed on every page except project and post pages, where it keeps to the outer gutters. Also live behind this page; shown here as static captures of the live field at each screen tier."
+        description="Glyph field: three tonal tiers (accent, ink, mute), static, no animation. Full-bleed on Home, Work, Writing, About and the error pages. The reading pages (project, post, Credits and this gallery) omit it on a phone and keep it to the outer gutters on larger tiers. Shown here as static captures of the full-bleed field at each screen tier."
         points={[
-          "Each capture is the real field at its true size and opacity, so it is faint by design, and fainter in the dark theme.",
+          "Each capture is the real field at its true size and opacity, taken on a full-bleed page.",
           "Below 768px in the light theme the accent tier steps down from 0.72 to 0.60.",
         ]}
       >
@@ -74,11 +74,10 @@ export function BackgroundSection() {
         <div className="prose-content">
           <ul>
             <li>
-              BackgroundLayer: mounts the field behind page content. Every page
-              except the reading pages gets it full-bleed at every size, at 0.85
-              opacity. On project and post pages it is omitted on a phone and
-              sits in the outer gutters only on larger tiers, with the reading
-              column clear.
+              BackgroundLayer: mounts the field in the app frame, fixed behind
+              all page content and beneath the navigation chrome. It takes no
+              pointer events; the stacked Home spotlight is an opaque surface
+              and hides it.
             </li>
           </ul>
         </div>
