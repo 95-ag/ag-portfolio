@@ -18,6 +18,8 @@ function offsetWithin(el: HTMLElement, ancestor: HTMLElement) {
   return y;
 }
 
+const MIN_GROUND_FADE = 24;
+
 // Every slide gets its text block at the same height — the tallest over all slides — so the cover, centred above it, sits
 // in the same place on every slide; and each slide's ground colour stays solid to the cover's bottom edge and is gone by
 // the top of its title. Re-measured on resize and once the fonts have settled the text.
@@ -52,7 +54,12 @@ export function useScreenLayout(
         const title = face.querySelector<HTMLElement>(".spot-title");
         if (!body || !cover || !title) continue;
         const solid = offsetWithin(cover, body) + cover.offsetHeight;
-        const end = Math.max(solid + 1, offsetWithin(title, body));
+        // On a short screen the title can sit right under the cover; the fade still runs its minimum length, over the
+        // title's top line, so the ground never ends in a hard line (DESIGN.md → Spotlight → Stacked → Colour ground).
+        const end = Math.max(
+          solid + MIN_GROUND_FADE,
+          offsetWithin(title, body),
+        );
         face.style.setProperty("--sf-solid", `${solid}px`);
         face.style.setProperty("--sf-end", `${end}px`);
       }
