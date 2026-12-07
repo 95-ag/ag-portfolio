@@ -1,0 +1,67 @@
+<svg viewBox="-16 -16 894 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seventeen retailer storefronts feed three shared scraper transports covering twelve stores and five bespoke paths, which land 184,801 raw listings in one Postgres database. Normalize, resolve and serve follow in turn. Apart from that chain, the public beta runs on the search prototype over a merged export of 132,884 classified products, the prototype that settled the search design.">
+  <title>Components Radar, the four stages as built</title>
+  <defs>
+    <style>
+      .n  { fill: #f0f0f0; stroke: #9a9a9a; stroke-width: 1; }
+      .na { fill: #f0f0f0; stroke: #98504a; stroke-width: 1.5; }
+      .nt { fill: #f0f0f0; stroke: #9a9a9a; stroke-width: 1; }
+      .zone { fill: #98504a; fill-opacity: 0.07; }
+      .lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 500; fill: #1a1a1a; }
+      .sub { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 10px; fill: #666666; }
+      .conn { fill: none; stroke: #666666; stroke-width: 1.5; }
+      .af  { fill: #666666; }
+      @media (prefers-color-scheme: dark) {
+        .n  { fill: #1c1c1c; stroke: #6a6a6a; }
+        .na { fill: #1c1c1c; stroke: #d58a88; }
+        .nt { fill: #1c1c1c; stroke: #6a6a6a; }
+        .zone { fill: #d58a88; }
+        .lbl { fill: #e9e9e9; }
+        .sub { fill: #b8b8b8; }
+        .conn { stroke: #b8b8b8; }
+        .af  { fill: #b8b8b8; }
+      }
+    </style>
+    <marker id="arr" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path class="af" d="M0,0 L7,3 L0,6 Z"/>
+    </marker>
+  </defs>
+
+  <rect class="n" x="12" y="0" width="308" height="44" rx="4"/>
+  <text class="lbl" x="166" y="18" text-anchor="middle">17 retailer storefronts</text>
+  <text class="sub" x="166" y="32" text-anchor="middle">many platforms, some of them bot-protected</text>
+  <line class="conn" x1="88" y1="44" x2="88" y2="92" marker-end="url(#arr)"/>
+  <line class="conn" x1="244" y1="44" x2="244" y2="92" marker-end="url(#arr)"/>
+  <rect class="zone" x="0" y="60" width="332" height="164" rx="6"/>
+  <text class="lbl" x="166" y="80" text-anchor="middle">1 · Collect</text>
+  <rect class="n" x="12" y="92" width="150" height="44" rx="4"/>
+  <text class="lbl" x="87" y="110" text-anchor="middle">3 shared transports</text>
+  <text class="sub" x="87" y="124" text-anchor="middle">12 stores</text>
+  <rect class="n" x="170" y="92" width="150" height="44" rx="4"/>
+  <text class="lbl" x="245" y="110" text-anchor="middle">5 bespoke paths</text>
+  <text class="sub" x="245" y="124" text-anchor="middle">one store each</text>
+  <line class="conn" x1="88" y1="136" x2="88" y2="164" marker-end="url(#arr)"/>
+  <line class="conn" x1="244" y1="136" x2="244" y2="164" marker-end="url(#arr)"/>
+  <rect class="n" x="12" y="164" width="308" height="44" rx="4"/>
+  <text class="lbl" x="166" y="182" text-anchor="middle">Raw listings, in one Postgres database</text>
+  <text class="sub" x="166" y="196" text-anchor="middle">184,801 from the first full run, stored as collected</text>
+  <line class="conn" x1="332" y1="186" x2="356" y2="186" marker-end="url(#arr)"/>
+  <rect class="n" x="356" y="157" width="150" height="58" rx="4"/>
+  <text class="lbl" x="431" y="176" text-anchor="middle">2 · Normalize</text>
+  <text class="sub" x="431" y="191" text-anchor="middle">part number · manufacturer ·</text>
+  <text class="sub" x="431" y="203" text-anchor="middle">category · per-unit price</text>
+  <line class="conn" x1="506" y1="186" x2="534" y2="186" marker-end="url(#arr)"/>
+  <rect class="na" x="534" y="157" width="150" height="58" rx="4"/>
+  <text class="lbl" x="609" y="176" text-anchor="middle">3 · Resolve</text>
+  <text class="sub" x="609" y="191" text-anchor="middle">one record per physical part,</text>
+  <text class="sub" x="609" y="203" text-anchor="middle">keyed on its part number</text>
+  <line class="conn" x1="684" y1="186" x2="712" y2="186" marker-end="url(#arr)"/>
+  <rect class="n" x="712" y="157" width="150" height="58" rx="4"/>
+  <text class="lbl" x="787" y="176" text-anchor="middle">4 · Serve</text>
+  <text class="sub" x="787" y="191" text-anchor="middle">keyword and meaning,</text>
+  <text class="sub" x="787" y="203" text-anchor="middle">fused into one ranking</text>
+  <line class="conn" x1="787" y1="157" x2="787" y2="84" stroke-dasharray="4 3"/>
+  <text class="sub" x="777" y="124" text-anchor="end">settled the search design</text>
+  <rect class="nt" x="600" y="40" width="262" height="44" rx="4" stroke-dasharray="4 3"/>
+  <text class="lbl" x="731" y="58" text-anchor="middle">Public beta, on the search prototype</text>
+  <text class="sub" x="731" y="72" text-anchor="middle">132,884 classified products from a merged export</text>
+</svg>

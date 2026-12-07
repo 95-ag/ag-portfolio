@@ -1,19 +1,13 @@
-import { cn } from "@/lib/utils/cn";
-
 interface CalloutProps {
   children: React.ReactNode;
   title?: string;
-  className?: string;
 }
 
-export function Callout({ children, title, className }: CalloutProps) {
+export function Callout({ children, title }: CalloutProps) {
   return (
     <aside
       role="note"
-      className={cn(
-        "my-[var(--spacing-xl)] border-l-[2px] border-l-[var(--accent)] bg-[var(--surface-elevated)] p-[var(--spacing-lg)]",
-        className,
-      )}
+      className="my-[var(--spacing-xl)] border-l-[2px] border-l-[var(--accent)] bg-[var(--surface-elevated)] p-[var(--spacing-lg)]"
     >
       {title && (
         <p className="callout-title mb-[var(--spacing-sm)] text-[var(--accent)]">

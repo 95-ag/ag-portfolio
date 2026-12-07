@@ -33,7 +33,7 @@ export interface SpotlightSlide {
 // and the wait before the incoming cover starts to play.
 const TURN_MS = 700;
 const TURN_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
-const ADVANCE_MS = 7000;
+const ADVANCE_MS = 7700;
 const COVER_START_MS = 350;
 const SWIPE_MIN_PX = 40;
 const SWIPE_RATIO = 0.12;
@@ -59,8 +59,8 @@ function useMedia(query: string) {
   return matches;
 }
 
-// One slide, a face of the cube: it loops its cover (one play, a pause, again) while `looping`, and holds the cover on its first
-// frame while it is `armed` (turning in, and the COVER_START_MS after it lands).
+// One slide, a face of the cube: it loops its cover while `looping`, and holds the cover on its first frame while it is
+// `armed` (turning in, and the COVER_START_MS after it lands).
 function SlideFrame({
   colour,
   shown,
@@ -102,7 +102,7 @@ export function SpotlightStage({ slides }: { slides: SpotlightSlide[] }) {
   const [turn, setTurn] = useState<Turn | null>(null);
   const [paused, setPaused] = useState(false);
   // The cover that plays: it follows `settled`, which moves after the turn, and starts COVER_START_MS later.
-  const [loopIndex, setLoopIndex] = useState<number | null>(0);
+  const [loopIndex, setLoopIndex] = useState<number | null>(null);
   const [depth, setDepth] = useState(0);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const stacked = useMedia(STACK_QUERY);
@@ -163,17 +163,14 @@ export function SpotlightStage({ slides }: { slides: SpotlightSlide[] }) {
     return () => animation.cancel();
   }, [turn, depth]);
 
+  // The first slide has no turn before it, so its cover waits the turn's length as well: every slide then plays its
+  // 7s cut from the same point and the rotation leaves it as its hold begins (DESIGN.md → Spotlight → Rotation).
   const first = useRef(true);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    const wait = first.current ? TURN_MS + COVER_START_MS : COVER_START_MS;
+    first.current = false;
     setLoopIndex(null);
-    const timer = window.setTimeout(
-      () => setLoopIndex(settled),
-      COVER_START_MS,
-    );
+    const timer = window.setTimeout(() => setLoopIndex(settled), wait);
     return () => window.clearTimeout(timer);
   }, [settled]);
 

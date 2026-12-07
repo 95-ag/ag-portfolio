@@ -12,8 +12,8 @@ interface PostRailProps {
   post: Post;
 }
 
-// A post's facts beside its column (DESIGN.md → Post Layout): dates, reading time, tags and the project it came from.
-// Placement — beside the column from 1200px, above it below — belongs to the page; this is the rail's own content.
+// A post's facts beside its column from 1200px (DESIGN.md → Post Layout): dates, reading time, tags and the project it
+// came from. Below 1200px the page shows PostFactLine instead; which one shows where belongs to the page.
 export function PostRail({ post }: PostRailProps) {
   const fm = post.frontmatter;
   const project = fm.relatedProject
@@ -64,5 +64,41 @@ export function PostRail({ post }: PostRailProps) {
         </Link>
       )}
     </aside>
+  );
+}
+
+// The rail's facts as one line above the title, below 1200px (DESIGN.md → Post Layout). The related project is left to
+// Related at the end of the post. Each fact is unbreakable and carries its separator, so the line only breaks after a
+// "·" or a ",".
+export function PostFactLine({ post }: PostRailProps) {
+  const fm = post.frontmatter;
+  const facts = [
+    { text: `Published ${formatDate(fm.publishedAt)}`, tag: false },
+    ...(fm.updatedAt
+      ? [{ text: `Updated ${formatDate(fm.updatedAt)}`, tag: false }]
+      : []),
+    { text: `${readingMinutes(post.body)} min read`, tag: false },
+    ...fm.tags.map((text) => ({ text, tag: true })),
+  ];
+
+  return (
+    <p className="post-facts body-caption">
+      {facts.map(({ text, tag }, i) => {
+        const next = facts[i + 1];
+        const separator = !next ? "" : tag && next.tag ? "," : " ·";
+        return (
+          <span key={text}>
+            {tag ? (
+              <span className="post-facts-tag">
+                <Tag>{text}</Tag>
+              </span>
+            ) : (
+              text
+            )}
+            {separator && <span aria-hidden="true">{separator}</span>}
+          </span>
+        );
+      })}
+    </p>
   );
 }

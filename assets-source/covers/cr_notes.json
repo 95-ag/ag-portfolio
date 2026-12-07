@@ -1,0 +1,35 @@
+{
+  "_source": "Measured off /scratch-cr-cover #rebuild by tmp/cr-cover/production/measure-notes.mjs (Chromium + WebKit mean, Caveat 700 32px, viewBox units) — do not edit by hand.",
+  "notes": {
+    "note2": [
+      {
+        "line": "sorted by",
+        "width": 101.29
+      },
+      {
+        "line": "part number",
+        "width": 138.72
+      }
+    ],
+    "note1": [
+      {
+        "line": "each shop names it",
+        "width": 209.39
+      },
+      {
+        "line": "its own way",
+        "width": 127.2
+      }
+    ],
+    "note3": [
+      {
+        "line": "the B makes it",
+        "width": 158.08
+      },
+      {
+        "line": "another part",
+        "width": 144.35
+      }
+    ]
+  }
+}

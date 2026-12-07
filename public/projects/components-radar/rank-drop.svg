@@ -1,0 +1,57 @@
+<svg viewBox="-28 -16 424 418" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ranks on a log scale, first at the top. Two strong matches retrieved 5th and 14th of 1,500 by fused keyword and vector search fell to 496th and 1,548th of 2,732 once the additive category bonus was applied.">
+  <title>Two good matches buried by an additive category bonus</title>
+  <defs>
+    <style>
+      .n  { fill: #f0f0f0; stroke: #9a9a9a; stroke-width: 1; }
+      .na { fill: #f0f0f0; stroke: #98504a; stroke-width: 1.5; }
+      .nt { fill: #f0f0f0; stroke: #9a9a9a; stroke-width: 1; }
+      .zone { fill: #98504a; fill-opacity: 0.07; }
+      .lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 500; fill: #1a1a1a; }
+      .sub { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 10px; fill: #666666; }
+      .conn { fill: none; stroke: #666666; stroke-width: 1.5; }
+      .af  { fill: #666666; }
+      @media (prefers-color-scheme: dark) {
+        .n  { fill: #1c1c1c; stroke: #6a6a6a; }
+        .na { fill: #1c1c1c; stroke: #d58a88; }
+        .nt { fill: #1c1c1c; stroke: #6a6a6a; }
+        .zone { fill: #d58a88; }
+        .lbl { fill: #e9e9e9; }
+        .sub { fill: #b8b8b8; }
+        .conn { stroke: #b8b8b8; }
+        .af  { fill: #b8b8b8; }
+      }
+    </style>
+    <marker id="arr" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path class="af" d="M0,0 L7,3 L0,6 Z"/>
+    </marker>
+  </defs>
+
+  <text class="lbl" x="100" y="14" text-anchor="middle">Retrieval rank</text>
+  <text class="sub" x="100" y="28" text-anchor="middle">keyword and vector, fused</text>
+  <text class="lbl" x="300" y="14" text-anchor="middle">With the category bonus</text>
+  <text class="sub" x="300" y="28" text-anchor="middle">additive, before the fix</text>
+  <line class="n" x1="40" y1="56.0" x2="360" y2="56.0"/>
+  <text class="sub" x="34" y="59.0" text-anchor="end">1st</text>
+  <line class="n" x1="40" y1="146.0" x2="360" y2="146.0"/>
+  <text class="sub" x="34" y="149.0" text-anchor="end">10th</text>
+  <line class="n" x1="40" y1="236.0" x2="360" y2="236.0"/>
+  <text class="sub" x="34" y="239.0" text-anchor="end">100th</text>
+  <line class="n" x1="40" y1="326.0" x2="360" y2="326.0"/>
+  <text class="sub" x="34" y="329.0" text-anchor="end">1,000th</text>
+  <line class="conn" x1="100" y1="56" x2="100" y2="341.8"/>
+  <line class="conn" x1="94" y1="341.8" x2="106" y2="341.8"/>
+  <text class="sub" x="100" y="357.8" text-anchor="middle">of 1,500</text>
+  <line class="conn" x1="300" y1="56" x2="300" y2="365.3"/>
+  <line class="conn" x1="294" y1="365.3" x2="306" y2="365.3"/>
+  <text class="sub" x="300" y="381.3" text-anchor="middle">of 2,732</text>
+  <line class="na" x1="100" y1="118.9" x2="300" y2="298.6"/>
+  <circle class="na" cx="100" cy="118.9" r="4"/>
+  <text class="lbl" x="90" y="122.9" text-anchor="end">5th</text>
+  <circle class="na" cx="300" cy="298.6" r="4"/>
+  <text class="lbl" x="310" y="302.6" text-anchor="start">496th</text>
+  <line class="na" x1="100" y1="159.2" x2="300" y2="343.1"/>
+  <circle class="na" cx="100" cy="159.2" r="4"/>
+  <text class="lbl" x="90" y="163.2" text-anchor="end">14th</text>
+  <circle class="na" cx="300" cy="343.1" r="4"/>
+  <text class="lbl" x="310" y="347.1" text-anchor="start">1,548th</text>
+</svg>

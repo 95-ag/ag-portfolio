@@ -1,0 +1,367 @@
+<svg viewBox="-16 -16 484 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One collection run. The master starts safely, discovers work into the store's queue, waits until three polls find the queue empty, then closes the run with its outcome recomputed in SQL. Always-running workers share out the queue's messages, each message to one worker. A failed message goes to Retry and back to the queue; after four tries it is set aside in a dead-letter queue.">
+  <title>One collection run, master and workers</title>
+  <defs>
+    <style>
+      .n  { fill: #f0f0f0; stroke: #9a9a9a; stroke-width: 1; }
+      .na { fill: #f0f0f0; stroke: #98504a; stroke-width: 1.5; }
+      .nt { fill: #f0f0f0; stroke: #9a9a9a; stroke-width: 1; }
+      .zone { fill: #98504a; fill-opacity: 0.07; }
+      .lbl { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 500; fill: #1a1a1a; }
+      .sub { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 10px; fill: #666666; }
+      .conn { fill: none; stroke: #666666; stroke-width: 1.5; }
+      .af  { fill: #666666; }
+      @media (prefers-color-scheme: dark) {
+        .n  { fill: #1c1c1c; stroke: #6a6a6a; }
+        .na { fill: #1c1c1c; stroke: #d58a88; }
+        .nt { fill: #1c1c1c; stroke: #6a6a6a; }
+        .zone { fill: #d58a88; }
+        .lbl { fill: #e9e9e9; }
+        .sub { fill: #b8b8b8; }
+        .conn { stroke: #b8b8b8; }
+        .af  { fill: #b8b8b8; }
+      }
+    </style>
+    <marker id="arr" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path class="af" d="M0,0 L7,3 L0,6 Z"/>
+    </marker>
+  </defs>
+  <style>
+@keyframes m1 {
+  0% { transform: translate(150px, 116px); opacity: 0; }
+  6.027% { transform: translate(150px, 116px); opacity: 0; }
+  6.849% { transform: translate(150px, 116px); opacity: 1; }
+  8.562% { transform: translate(196px, 116px); opacity: 1; }
+  9.932% { transform: translate(196px, 182px); opacity: 1; }
+  19.178% { transform: translate(196px, 182px); opacity: 1; }
+  21.233% { transform: translate(228px, 116px); opacity: 1; }
+  22.945% { transform: translate(258px, 116px); opacity: 1; }
+  23.767% { transform: translate(258px, 116px); opacity: 0; }
+  100% { transform: translate(258px, 116px); opacity: 0; }
+}
+@keyframes m2 {
+  0% { transform: translate(150px, 116px); opacity: 0; }
+  8.082% { transform: translate(150px, 116px); opacity: 0; }
+  8.904% { transform: translate(150px, 116px); opacity: 1; }
+  10.616% { transform: translate(196px, 116px); opacity: 1; }
+  11.986% { transform: translate(196px, 170px); opacity: 1; }
+  19.178% { transform: translate(196px, 170px); opacity: 1; }
+  21.233% { transform: translate(228px, 172px); opacity: 1; }
+  22.945% { transform: translate(258px, 172px); opacity: 1; }
+  23.767% { transform: translate(258px, 172px); opacity: 0; }
+  100% { transform: translate(258px, 172px); opacity: 0; }
+}
+@keyframes m3 {
+  0% { transform: translate(150px, 116px); opacity: 0; }
+  10.137% { transform: translate(150px, 116px); opacity: 0; }
+  10.959% { transform: translate(150px, 116px); opacity: 1; }
+  12.671% { transform: translate(196px, 116px); opacity: 1; }
+  14.041% { transform: translate(196px, 158px); opacity: 1; }
+  19.863% { transform: translate(196px, 158px); opacity: 1; }
+  21.918% { transform: translate(196px, 182px); opacity: 1; }
+  26.712% { transform: translate(196px, 182px); opacity: 1; }
+  28.767% { transform: translate(228px, 116px); opacity: 1; }
+  30.479% { transform: translate(258px, 116px); opacity: 1; }
+  31.301% { transform: translate(258px, 116px); opacity: 0; }
+  100% { transform: translate(258px, 116px); opacity: 0; }
+}
+@keyframes m4 {
+  0% { transform: translate(150px, 116px); opacity: 0; }
+  12.192% { transform: translate(150px, 116px); opacity: 0; }
+  13.014% { transform: translate(150px, 116px); opacity: 1; }
+  14.726% { transform: translate(196px, 116px); opacity: 1; }
+  16.096% { transform: translate(196px, 146px); opacity: 1; }
+  19.863% { transform: translate(196px, 146px); opacity: 1; }
+  21.918% { transform: translate(196px, 170px); opacity: 1; }
+  27.397% { transform: translate(196px, 170px); opacity: 1; }
+  28.767% { transform: translate(196px, 182px); opacity: 1; }
+  29.452% { transform: translate(196px, 182px); opacity: 1; }
+  31.507% { transform: translate(228px, 172px); opacity: 1; }
+  33.219% { transform: translate(258px, 172px); opacity: 1; }
+  34.041% { transform: translate(258px, 172px); opacity: 0; }
+  100% { transform: translate(258px, 172px); opacity: 0; }
+}
+@keyframes m5 {
+  0% { transform: translate(150px, 116px); opacity: 0; }
+  14.247% { transform: translate(150px, 116px); opacity: 0; }
+  15.068% { transform: translate(150px, 116px); opacity: 1; }
+  16.781% { transform: translate(196px, 116px); opacity: 1; }
+  18.151% { transform: translate(196px, 134px); opacity: 1; }
+  19.863% { transform: translate(196px, 134px); opacity: 1; }
+  21.918% { transform: translate(196px, 158px); opacity: 1; }
+  27.397% { transform: translate(196px, 158px); opacity: 1; }
+  28.767% { transform: translate(196px, 170px); opacity: 1; }
+  30.137% { transform: translate(196px, 170px); opacity: 1; }
+  31.507% { transform: translate(196px, 182px); opacity: 1; }
+  37.671% { transform: translate(196px, 182px); opacity: 1; }
+  39.726% { transform: translate(228px, 116px); opacity: 1; }
+  41.438% { transform: translate(258px, 116px); opacity: 1; }
+  42.260% { transform: translate(258px, 116px); opacity: 0; }
+  100% { transform: translate(258px, 116px); opacity: 0; }
+}
+@keyframes m2-again {
+  0% { transform: translate(196px, 170px); opacity: 0; }
+  34.452% { transform: translate(196px, 170px); opacity: 0; }
+  35.274% { transform: translate(196px, 170px); opacity: 1; }
+  37.671% { transform: translate(196px, 170px); opacity: 1; }
+  39.726% { transform: translate(228px, 172px); opacity: 1; }
+  41.438% { transform: translate(258px, 172px); opacity: 1; }
+  42.260% { transform: translate(258px, 172px); opacity: 0; }
+  100% { transform: translate(258px, 172px); opacity: 0; }
+}
+@keyframes fail-retry {
+  0% { transform: translate(258px, 172px); opacity: 0; }
+  23.493% { transform: translate(258px, 172px); opacity: 0; }
+  24.315% { transform: translate(258px, 172px); opacity: 1; }
+  26.370% { transform: translate(262px, 198px); opacity: 1; }
+  27.740% { transform: translate(256px, 222px); opacity: 1; }
+  31.507% { transform: translate(256px, 222px); opacity: 1; }
+  32.534% { transform: translate(244px, 236px); opacity: 1; }
+  33.562% { transform: translate(196px, 236px); opacity: 1; }
+  34.247% { transform: translate(196px, 192px); opacity: 1; }
+  35.274% { transform: translate(196px, 170px); opacity: 1; }
+  36.096% { transform: translate(196px, 170px); opacity: 0; }
+  100% { transform: translate(196px, 170px); opacity: 0; }
+}
+@keyframes fail-dead {
+  0% { transform: translate(258px, 172px); opacity: 0; }
+  33.767% { transform: translate(258px, 172px); opacity: 0; }
+  34.589% { transform: translate(258px, 172px); opacity: 1; }
+  36.644% { transform: translate(262px, 198px); opacity: 1; }
+  38.014% { transform: translate(256px, 222px); opacity: 1; }
+  48.288% { transform: translate(256px, 222px); opacity: 1; }
+  50.342% { transform: translate(354px, 228px); opacity: 1; }
+  52.055% { transform: translate(364px, 222px); opacity: 1; }
+  64.384% { transform: translate(364px, 222px); opacity: 1; }
+  65.205% { transform: translate(364px, 222px); opacity: 0; }
+  100% { transform: translate(364px, 222px); opacity: 0; }
+}
+@keyframes glow-start {
+  0% { opacity: 0; }
+  0.548% { opacity: 0; }
+  1.370% { opacity: 1; }
+  6.164% { opacity: 1; }
+  6.986% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes glow-discover {
+  0% { opacity: 0; }
+  5.342% { opacity: 0; }
+  6.164% { opacity: 1; }
+  17.808% { opacity: 1; }
+  18.630% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes glow-wait {
+  0% { opacity: 0; }
+  52.260% { opacity: 0; }
+  53.082% { opacity: 1; }
+  61.644% { opacity: 1; }
+  62.466% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes glow-close {
+  0% { opacity: 0; }
+  60.479% { opacity: 0; }
+  61.301% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes glow-w1 {
+  0% { opacity: 0; }
+  21.781% { opacity: 0; }
+  22.603% { opacity: 1; }
+  25.342% { opacity: 1; }
+  26.164% { opacity: 0; }
+  29.658% { opacity: 0; }
+  30.479% { opacity: 1; }
+  33.219% { opacity: 1; }
+  34.041% { opacity: 0; }
+  40.616% { opacity: 0; }
+  41.438% { opacity: 1; }
+  44.178% { opacity: 1; }
+  45.000% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes glow-w2 {
+  0% { opacity: 0; }
+  21.781% { opacity: 0; }
+  22.603% { opacity: 1; }
+  24.658% { opacity: 1; }
+  25.479% { opacity: 0; }
+  32.397% { opacity: 0; }
+  33.219% { opacity: 1; }
+  34.932% { opacity: 1; }
+  35.753% { opacity: 0; }
+  40.616% { opacity: 0; }
+  41.438% { opacity: 1; }
+  44.178% { opacity: 1; }
+  45.000% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes glow-retry {
+  0% { opacity: 0; }
+  26.918% { opacity: 0; }
+  27.740% { opacity: 1; }
+  31.507% { opacity: 1; }
+  32.329% { opacity: 0; }
+  37.192% { opacity: 0; }
+  38.014% { opacity: 1; }
+  48.288% { opacity: 1; }
+  49.110% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes glow-dead {
+  0% { opacity: 0; }
+  50.548% { opacity: 0; }
+  51.370% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes try-1 {
+  0% { opacity: 0; }
+  38.219% { opacity: 0; }
+  39.041% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes try-2 {
+  0% { opacity: 0; }
+  40.959% { opacity: 0; }
+  41.781% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes try-3 {
+  0% { opacity: 0; }
+  43.699% { opacity: 0; }
+  44.521% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes try-4 {
+  0% { opacity: 0; }
+  46.438% { opacity: 0; }
+  47.260% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes poll-1 {
+  0% { opacity: 0; }
+  53.630% { opacity: 0; }
+  54.452% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes poll-2 {
+  0% { opacity: 0; }
+  56.027% { opacity: 0; }
+  56.849% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes poll-3 {
+  0% { opacity: 0; }
+  58.425% { opacity: 0; }
+  59.247% { opacity: 1; }
+  64.384% { opacity: 1; }
+  65.205% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.m1 { animation: m1 14.6s linear infinite; }
+.m2 { animation: m2 14.6s linear infinite; }
+.m3 { animation: m3 14.6s linear infinite; }
+.m4 { animation: m4 14.6s linear infinite; }
+.m5 { animation: m5 14.6s linear infinite; }
+.m2-again { animation: m2-again 14.6s linear infinite; }
+.fail-retry { animation: fail-retry 14.6s linear infinite; }
+.fail-dead { animation: fail-dead 14.6s linear infinite; }
+.glow-start { animation: glow-start 14.6s linear infinite; }
+.glow-discover { animation: glow-discover 14.6s linear infinite; }
+.glow-wait { animation: glow-wait 14.6s linear infinite; }
+.glow-close { animation: glow-close 14.6s linear infinite; }
+.glow-w1 { animation: glow-w1 14.6s linear infinite; }
+.glow-w2 { animation: glow-w2 14.6s linear infinite; }
+.glow-retry { animation: glow-retry 14.6s linear infinite; }
+.glow-dead { animation: glow-dead 14.6s linear infinite; }
+.try-1 { animation: try-1 14.6s linear infinite; }
+.try-2 { animation: try-2 14.6s linear infinite; }
+.try-3 { animation: try-3 14.6s linear infinite; }
+.try-4 { animation: try-4 14.6s linear infinite; }
+.poll-1 { animation: poll-1 14.6s linear infinite; }
+.poll-2 { animation: poll-2 14.6s linear infinite; }
+.poll-3 { animation: poll-3 14.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <text class="lbl" x="75" y="12" text-anchor="middle">Master</text>
+  <text class="sub" x="75" y="25" text-anchor="middle">one per run</text>
+  <text class="lbl" x="196" y="12" text-anchor="middle">Queue</text>
+  <text class="lbl" x="348" y="12" text-anchor="middle">Workers</text>
+  <text class="sub" x="348" y="25" text-anchor="middle">always running</text>
+  <rect class="n" x="0" y="40" width="150" height="40" rx="4"/>
+  <text class="lbl" x="75" y="57" text-anchor="middle">Start safely</text>
+  <text class="sub" x="75" y="71" text-anchor="middle">one run per store</text>
+  <line class="conn" x1="75" y1="80" x2="75" y2="96" marker-end="url(#arr)"/>
+  <rect class="n" x="0" y="96" width="150" height="40" rx="4"/>
+  <text class="lbl" x="75" y="113" text-anchor="middle">Discover</text>
+  <text class="sub" x="75" y="127" text-anchor="middle">feeds the store's queue</text>
+  <line class="conn" x1="75" y1="136" x2="75" y2="152" marker-end="url(#arr)"/>
+  <rect class="n" x="0" y="152" width="150" height="40" rx="4"/>
+  <text class="lbl" x="75" y="169" text-anchor="middle">Wait for drain</text>
+  <text class="sub" x="75" y="183" text-anchor="middle">three empty polls</text>
+  <line class="conn" x1="75" y1="192" x2="75" y2="208" marker-end="url(#arr)"/>
+  <rect class="n" x="0" y="208" width="150" height="40" rx="4"/>
+  <text class="lbl" x="75" y="225" text-anchor="middle">Close the run</text>
+  <text class="sub" x="75" y="239" text-anchor="middle">outcome recomputed in SQL</text>
+  <rect class="na" x="176" y="96" width="40" height="96" rx="4"/>
+  <line class="conn" x1="150" y1="116" x2="176" y2="116" marker-end="url(#arr)"/>
+  <line class="conn" x1="176" y1="172" x2="150" y2="172" marker-end="url(#arr)"/>
+  <line class="conn" x1="216" y1="116" x2="244" y2="116" marker-end="url(#arr)"/>
+  <line class="conn" x1="216" y1="172" x2="244" y2="172" marker-end="url(#arr)"/>
+  <rect class="n" x="244" y="96" width="208" height="40" rx="4"/>
+  <text class="lbl" x="348" y="113" text-anchor="middle">Worker</text>
+  <text class="sub" x="348" y="127" text-anchor="middle">claims a message, processes it</text>
+  <rect class="n" x="244" y="152" width="208" height="40" rx="4"/>
+  <text class="lbl" x="348" y="169" text-anchor="middle">Worker</text>
+  <text class="sub" x="348" y="183" text-anchor="middle">each message to one worker</text>
+  <line class="conn" x1="262" y1="192" x2="262" y2="208" marker-end="url(#arr)"/>
+  <rect class="n" x="244" y="208" width="96" height="40" rx="4"/>
+  <text class="lbl" x="292" y="225" text-anchor="middle">Retry</text>
+  <text class="sub" x="292" y="239" text-anchor="middle">back to the queue</text>
+  <polyline class="conn" points="244,236 196,236 196,192" fill="none" marker-end="url(#arr)"/>
+  <line class="conn" x1="340" y1="228" x2="358" y2="228" marker-end="url(#arr)"/>
+  <rect class="n" x="358" y="208" width="94" height="40" rx="4"/>
+  <text class="lbl" x="405" y="225" text-anchor="middle">Dead-letter</text>
+  <text class="sub" x="405" y="239" text-anchor="middle">after four tries</text>
+  <rect class="na glow-dead" x="358" y="208" width="94" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <rect class="na glow-retry" x="244" y="208" width="96" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <rect class="na glow-w2" x="244" y="152" width="208" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <rect class="na glow-w1" x="244" y="96" width="208" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <rect class="na glow-close" x="0" y="208" width="150" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <rect class="na glow-wait" x="0" y="152" width="150" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <rect class="na glow-discover" x="0" y="96" width="150" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <rect class="na glow-start" x="0" y="40" width="150" height="40" rx="4" style="fill: none; stroke-width: 2.5" opacity="0"/>
+  <circle class="na m1" cx="0" cy="0" r="3" style="stroke-width: 4" opacity="0"/>
+  <circle class="na m2" cx="0" cy="0" r="3" style="stroke-width: 4" opacity="0"/>
+  <circle class="na m3" cx="0" cy="0" r="3" style="stroke-width: 4" opacity="0"/>
+  <circle class="na m4" cx="0" cy="0" r="3" style="stroke-width: 4" opacity="0"/>
+  <circle class="na m5" cx="0" cy="0" r="3" style="stroke-width: 4" opacity="0"/>
+  <circle class="na m2-again" cx="0" cy="0" r="3" style="stroke-width: 4" opacity="0"/>
+  <circle class="na fail-retry" cx="0" cy="0" r="4" style="fill: none; stroke-width: 2" opacity="0"/>
+  <circle class="na fail-dead" cx="0" cy="0" r="4" style="fill: none; stroke-width: 2" opacity="0"/>
+  <circle class="na try-1" cx="314" cy="214" r="1" style="stroke-width: 2.5" opacity="0"/>
+  <circle class="na try-2" cx="321" cy="214" r="1" style="stroke-width: 2.5" opacity="0"/>
+  <circle class="na try-3" cx="328" cy="214" r="1" style="stroke-width: 2.5" opacity="0"/>
+  <circle class="na try-4" cx="335" cy="214" r="1" style="stroke-width: 2.5" opacity="0"/>
+  <circle class="na poll-1" cx="128" cy="166" r="1" style="stroke-width: 2.5" opacity="0"/>
+  <circle class="na poll-2" cx="136" cy="166" r="1" style="stroke-width: 2.5" opacity="0"/>
+  <circle class="na poll-3" cx="144" cy="166" r="1" style="stroke-width: 2.5" opacity="0"/>
+</svg>
