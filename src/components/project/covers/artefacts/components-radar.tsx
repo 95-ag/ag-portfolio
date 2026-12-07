@@ -737,7 +737,12 @@ export function ComponentsRadarArtefact() {
   const top = `M ${WIN.x} ${WIN.y + r} Q ${WIN.x} ${WIN.y} ${WIN.x + r} ${WIN.y} L ${WIN.x + WIN.w - r} ${WIN.y} Q ${WIN.x + WIN.w} ${WIN.y} ${WIN.x + WIN.w} ${WIN.y + r} L ${WIN.x + WIN.w} ${WIN.y + WIN.h} L ${WIN.x} ${WIN.y + WIN.h} Z`;
 
   return (
-    <div aria-hidden="true" className="crc" data-cover-seamless="">
+    <div
+      aria-hidden="true"
+      className="crc"
+      data-cover-seamless=""
+      data-ground-edges="bottom"
+    >
       <svg
         viewBox="0 0 1200 750"
         preserveAspectRatio="xMidYMid slice"

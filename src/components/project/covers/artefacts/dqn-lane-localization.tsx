@@ -71,7 +71,7 @@ function Note({ n, x, y, lines, d, barb }: NoteProps) {
 
 export function DqnLaneLocalizationArtefact() {
   return (
-    <div className="dqn" data-cover-seamless="">
+    <div className="dqn" data-cover-seamless="" data-ground-edges="top bottom">
       <div className="dqn-stage">
         <div className="dqn-road" />
         <svg

@@ -336,6 +336,34 @@
     max-height: 100%;
     border-radius: 0;
   }
+  /* An artefact's edges that meet the ground (its own data-ground-edges) fade into it over the ground's eased steps; the
+     masked pixels show the .spot-ground behind, which is the same colour as the cover's own ground. */
+  .spot-cover .cover:has([data-ground-edges]) {
+    --spot-edge-fade: 8%;
+    --ft: 0px;
+    --fb: 0px;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      rgb(0 0 0 / 0.1) calc(var(--ft) * 0.2),
+      rgb(0 0 0 / 0.35) calc(var(--ft) * 0.4),
+      rgb(0 0 0 / 0.65) calc(var(--ft) * 0.6),
+      rgb(0 0 0 / 0.9) calc(var(--ft) * 0.8),
+      #000 var(--ft),
+      #000 calc(100% - var(--fb)),
+      rgb(0 0 0 / 0.9) calc(100% - var(--fb) * 0.8),
+      rgb(0 0 0 / 0.65) calc(100% - var(--fb) * 0.6),
+      rgb(0 0 0 / 0.35) calc(100% - var(--fb) * 0.4),
+      rgb(0 0 0 / 0.1) calc(100% - var(--fb) * 0.2),
+      transparent 100%
+    );
+  }
+  .spot-cover .cover:has([data-ground-edges~="top"]) {
+    --ft: var(--spot-edge-fade);
+  }
+  .spot-cover .cover:has([data-ground-edges~="bottom"]) {
+    --fb: var(--spot-edge-fade);
+  }
   .spot-text {
     position: relative;
     z-index: 1;
